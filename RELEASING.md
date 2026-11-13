@@ -30,6 +30,32 @@ release script, this file, the README, the docs site footer or any other copy
 drifts from the text above. The npm package page shows the README, which
 carries it under **Funding**.
 
+## Major releases: archiving and credit
+
+The Outputs Management Plan gives every major release (5.0.0, 6.0.0, …) a
+Zenodo DOI and a Software Heritage archive. Minor and patch releases do not
+routinely get DOIs.
+
+Before tagging a major release:
+
+1. Review the authors in `CITATION.cff` and the creators and contributors in
+   `.zenodo.json`, and keep the two in step. Name people only with their
+   consent, and add ORCID iDs where people have them. Credit anyone who has not
+   consented collectively, through the GitHub contributors page.
+2. Check the tags: every version published to npm has a matching git tag on
+   GitHub.
+3. Turn on the Zenodo GitHub integration for `ebi-webcomponents/protvista`
+   (Zenodo → GitHub → toggle the repository).
+
+After publishing the GitHub release:
+
+4. Check the Zenodo record, then turn the integration off again so that minor
+   releases do not mint DOIs.
+5. Add the concept DOI to `CITATION.cff` (`identifiers`) and a DOI badge to the
+   README.
+6. Request a Software Heritage save of `https://github.com/ebi-webcomponents/protvista`
+   at <https://archive.softwareheritage.org/save/>.
+
 ## Cutting a release
 
 Write `RELEASE_NOTES.md` (git-ignored) from
