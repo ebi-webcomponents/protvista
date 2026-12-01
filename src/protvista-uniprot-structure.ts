@@ -444,6 +444,9 @@ class ProtvistaUniprotStructure extends LitElement {
   @state()
   private modelUrl = '';
 
+  @state()
+  private entryChains = '';
+
   private columns: ColumnConfig<ProcessedStructureData>[] = [];
   selectedId?: string;
   noTable?: boolean;
@@ -816,7 +819,8 @@ class ProtvistaUniprotStructure extends LitElement {
   }
 
   private applySelection(row: ProcessedStructureData) {
-    const { id, source, downloadUrl, amAnnotationsUrl, oligomericState } = row;
+    const { id, source, downloadUrl, amAnnotationsUrl, oligomericState, chain } =
+      row;
 
     if (
       this.checksum ||
@@ -824,6 +828,9 @@ class ProtvistaUniprotStructure extends LitElement {
       (source === 'AlphaFold DB' && oligomericState !== 'Monomer')
     ) {
       this.modelUrl = downloadUrl ?? '';
+      // Model files carry no SIFTS mapping, so the viewer needs the entry's
+      // chains to emphasize it.
+      this.entryChains = chain ?? '';
       // Reset the rest
       this.structureId = undefined;
       this.metaInfo = undefined;
@@ -1012,6 +1019,7 @@ class ProtvistaUniprotStructure extends LitElement {
             this.modelUrl
               ? html`<nightingale-structure
                   model-url=${this.modelUrl}
+                  entry-chains=${this.entryChains || nothing}
                 ></nightingale-structure>`
               : nothing
           }
