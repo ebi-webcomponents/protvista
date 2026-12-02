@@ -135,21 +135,13 @@
     "sha256": "44c6a1c5731d4129fc3d13ababeeadb8c9fc4e78078c9644eaf53ec9b7da93b8",
     "recordedAt": "2026-07-31T05:37:04.421Z"
   },
-  "https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/1AAP": {
-    "file": "net/www.ebi.ac.uk/pdbe/api/mappings/uniprot/1AAP",
+  "https://www.ebi.ac.uk/pdbe/entry-files/download/1aap.bcif": {
+    "file": "net/www.ebi.ac.uk/pdbe/entry-files/download/1aap.bcif",
     "status": 200,
-    "contentType": "application/json",
-    "bytes": 648,
-    "sha256": "3d3af5c4975c5f30d3767d3ebf4cf9189cfb15af45571f5565455c1882a5dceb",
-    "recordedAt": "2026-07-31T10:27:45.590Z"
-  },
-  "https://www.ebi.ac.uk/pdbe/model-server/v1/1aap/full?encoding=bcif": {
-    "file": "net/www.ebi.ac.uk/pdbe/model-server/v1/1aap/full__encoding=bcif",
-    "status": 200,
-    "contentType": "application/octet-stream",
-    "bytes": 81426,
-    "sha256": "dd3e5ecc20d88b32bd9e6de892bb8ec66ecfddb99a45739a225c2e6483b2984f",
-    "recordedAt": "2026-07-31T10:27:51.787Z"
+    "contentType": "application/x-binarycif",
+    "bytes": 190693,
+    "sha256": "59527117117e501fc4f401b6f161d7a5a05d00c0b3f447ada8906bedb170f999",
+    "recordedAt": "2026-12-02T10:10:22.127Z"
   },
   "https://www.ebi.ac.uk/pdbe/pdbe-kb/3dbeacons/api/uniprot/summary/P05067.json?exclude_provider=pdbe": {
     "file": "net/www.ebi.ac.uk/pdbe/pdbe-kb/3dbeacons/api/uniprot/summary/P05067.json__exclude_provider=pdbe",
