@@ -7,7 +7,7 @@ A Web Component which uses [Nightingale](https://github.com/ebi-webcomponents/ni
 **Branches**
 
 > - **[`main`](https://github.com/ebi-webcomponents/protvista/tree/main)** is the default branch and the **v5** line. All work starts from `main` and goes back into `main`. v5 follows semver: breaking changes to the config schema or the element's API wait for a major version, and only then will a separate development branch open for them. v5 keeps the `protvista-uniprot` package name and the `<protvista-uniprot>` element; a rename to the generic `protvista` remains under consideration for a later cycle. (The GitHub repository has already been renamed to `protvista` and the old URL auto-redirects — that is the repo only, not the npm package.)
-> - **[`v4`](https://github.com/ebi-webcomponents/protvista/tree/v4)** holds the **4.x** line, which is **frozen**: 4.9.6 is the last 4.x release, and it gets no further fixes. It stays installable as `protvista-uniprot@4`.
+> - **[`v4`](https://github.com/ebi-webcomponents/protvista/tree/v4)** holds the **4.x** line, which gets maintenance fixes only (no new features) for existing integrations. It stays installable as `protvista-uniprot@4`.
 >
 > This README and the [documentation site](https://ebi-webcomponents.github.io/protvista/) describe `main` as it is today, which can be ahead of the latest release on npm. The `## Unreleased` section of [CHANGELOG.md](./CHANGELOG.md) lists what hasn't shipped yet.
 
