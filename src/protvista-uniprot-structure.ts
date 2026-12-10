@@ -9,9 +9,7 @@ import {
 } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import NightingaleStructure, {
-  type AlphaFoldPayload,
-} from '@nightingale-elements/nightingale-structure';
+import type { AlphaFoldPayload } from '@nightingale-elements/nightingale-structure';
 import ProtvistaUniprotDatatable, {
   type ColumnConfig,
 } from './protvista-uniprot-datatable.js';
@@ -449,6 +447,22 @@ const foldseekLink = (accession: string, sourceDB: string) => {
   </a>`;
 };
 
+/**
+ * Define `<nightingale-structure>`. It brings in Mol*, most of this package's
+ * size, so it loads when a panel is first put on a page, not with the module.
+ * A viewer rendered before then picks up its attributes once defined.
+ */
+const loadStructureViewer = async () => {
+  try {
+    const { default: NightingaleStructure } = await import(
+      '@nightingale-elements/nightingale-structure'
+    );
+    loadComponent('nightingale-structure', NightingaleStructure);
+  } catch (error) {
+    console.warn('Failed to load the 3D structure viewer:', error);
+  }
+};
+
 const styleId = 'protvista-styles';
 let colorSchemeInstanceCounter = 0;
 
@@ -482,7 +496,6 @@ class ProtvistaUniprotStructure extends LitElement {
 
   constructor() {
     super();
-    loadComponent('nightingale-structure', NightingaleStructure);
     // Registered unconditionally (even when no-table is set) so the import is
     // preserved through tree-shaking; the element only renders when noTable is
     // false, so an unused registration is cheap.
@@ -664,6 +677,8 @@ class ProtvistaUniprotStructure extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     warnLostProperties(this, { data: 'data' });
+    // Not awaited: it downloads alongside the panel's data.
+    loadStructureViewer();
     await this.load();
   }
 
