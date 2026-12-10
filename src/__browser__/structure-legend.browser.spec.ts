@@ -242,7 +242,7 @@ describe('3D-Beacons model (model-url viewer, entry emphasis by chain)', () => {
   const MODEL = {
     id: 'SM-P1',
     source: 'SWISS-MODEL',
-    chain: 'A, B',
+    entryChains: 'A, B',
     downloadUrl: 'https://example.org/sm.pdb',
   };
 
@@ -254,7 +254,7 @@ describe('3D-Beacons model (model-url viewer, entry emphasis by chain)', () => {
   });
 
   it('omits entry-chains when the model lists no chains', async () => {
-    const el = await mount(undefined, { ...MODEL, chain: undefined });
+    const el = await mount(undefined, { ...MODEL, entryChains: undefined });
     const viewer = el.querySelector('nightingale-structure');
     expect(viewer?.hasAttribute('entry-chains')).toBe(false);
   });

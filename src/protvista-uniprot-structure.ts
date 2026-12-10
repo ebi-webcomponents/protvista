@@ -156,6 +156,8 @@ export type ProcessedStructureData = {
   method?: string;
   resolution?: string;
   chain?: string;
+  /** The chains that are the entry itself, where `chain` can list partners. */
+  entryChains?: string;
   positions?: string;
   downloadUrl?: string;
   sourceDBLink?: string;
@@ -276,6 +278,28 @@ const processAFData = (
     });
 };
 
+/**
+ * The chains of a model that are the entry, leaving out the proteins it is in
+ * complex with. A checksum lookup can find the entry's sequence under another
+ * accession, so a model's only protein counts as the entry too.
+ */
+const getEntryChains = (
+  entities: BeaconsData['structures'][number]['summary']['entities'] | undefined,
+  accession: string | undefined
+): string | undefined => {
+  const proteins =
+    entities?.filter((entity) => entity.identifier_category === 'UNIPROT') ??
+    [];
+  const isSingleProtein =
+    new Set(proteins.map(({ identifier }) => identifier)).size === 1;
+  return (
+    proteins
+      .filter(({ identifier }) => isSingleProtein || identifier === accession)
+      .flatMap(({ chain_ids }) => chain_ids)
+      .join(', ') || undefined
+  );
+};
+
 const process3DBeaconsData = (
   data: BeaconsData,
   accession: string | undefined,
@@ -328,6 +352,7 @@ const process3DBeaconsData = (
             entity.identifier_category === 'UNIPROT' ? entity.chain_ids : []
           )
           .join(', ') || undefined,
+      entryChains: getEntryChains(summary.entities, accession),
       oligomericState: summary.oligomeric_state || undefined,
       method: sourceMethods.get(summary.provider) || undefined,
     })) || []
@@ -819,8 +844,14 @@ class ProtvistaUniprotStructure extends LitElement {
   }
 
   private applySelection(row: ProcessedStructureData) {
-    const { id, source, downloadUrl, amAnnotationsUrl, oligomericState, chain } =
-      row;
+    const {
+      id,
+      source,
+      downloadUrl,
+      amAnnotationsUrl,
+      oligomericState,
+      entryChains,
+    } = row;
 
     if (
       this.checksum ||
@@ -830,7 +861,7 @@ class ProtvistaUniprotStructure extends LitElement {
       this.modelUrl = downloadUrl ?? '';
       // Model files carry no SIFTS mapping, so the viewer needs the entry's
       // chains to emphasize it.
-      this.entryChains = chain ?? '';
+      this.entryChains = entryChains ?? '';
       // Reset the rest
       this.structureId = undefined;
       this.metaInfo = undefined;
