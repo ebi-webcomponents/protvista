@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Changed: the 3D viewer highlights the entry
+
+All `@nightingale-elements/*` dependencies are now 5.12.0, whose structure
+viewer is rebuilt on PDBe Mol*. In PDB structures and 3D-Beacons models, the
+entry keeps its colours and the camera focuses on it, while the rest of a
+complex is dimmed. AlphaFold models look as before. PDB structures now load
+from `https://www.ebi.ac.uk/pdbe/entry-files/`, so a page with a
+Content-Security-Policy or a proxy allowlist may need updating.
+
+### Changed: Mol* loads only when a structure panel is shown
+
+Importing `protvista-uniprot` no longer downloads the 3D viewer, which is most
+of the package's size. It loads when a `<protvista-uniprot-structure>` is first
+put on the page, so `<nightingale-structure>` is defined shortly after that
+instead of immediately. If it can't be loaded, the panel says so and dispatches
+`structure-viewer-error`.
+
 ## 5.0.0 — 2026-11-23
 
 ### v5 is the stable release

@@ -3,13 +3,14 @@
  * constructors ProtVista ships with, and the seam through which they
  * reach the runtime registry.
  *
- * This is the *only* module that statically imports the Nightingale /
- * Mol* element constructors. The schema layer (registry, validator)
+ * This is the *only* module that statically imports the Nightingale
+ * element constructors. The schema layer (registry, validator)
  * never does, so `validateConfig` / `createRegistry` stay runnable
  * standalone (see `schema/load.ts`) — that is the boundary this module
  * exists to hold. Note it buys nothing for anyone importing
  * `<protvista-uniprot>` itself: the element imports this module
- * statically, so the constructors are in every viewer bundle. The win is
+ * statically, so the constructors are in every viewer bundle (except
+ * Mol*, which the structure panel loads when it is first shown). The win is
  * for schema-layer-only consumers (editor tooling, CI config linters),
  * which reach `validateConfig` without pulling in a single element.
  *
