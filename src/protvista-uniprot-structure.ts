@@ -944,9 +944,23 @@ class ProtvistaUniprotStructure extends LitElement {
       flex: 4;
     }
 
+    /* Matches the viewer's error panel (styles/error-styles.ts), whose rules
+         only apply inside <protvista-uniprot>. */
     .protvista-uniprot-structure__error {
       flex: 4;
-      padding: 1rem;
+      align-self: flex-start;
+      box-sizing: border-box;
+      margin: 0.5rem 0;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      color: #b3261e;
+      border: 1px solid #c5c8cc;
+      border-left: 4px solid #b3261e;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.4;
     }
 
     .protvista-uniprot-structure__meta .small {
