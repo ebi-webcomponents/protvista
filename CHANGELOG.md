@@ -16,7 +16,8 @@ Content-Security-Policy or a proxy allowlist may need updating.
 Importing `protvista-uniprot` no longer downloads the 3D viewer, which is most
 of the package's size. It loads when a `<protvista-uniprot-structure>` is first
 put on the page, so `<nightingale-structure>` is defined shortly after that
-instead of immediately.
+instead of immediately. If it can't be loaded, the panel says so and dispatches
+`structure-viewer-error`.
 
 ## 5.0.0 — 2026-11-23
 

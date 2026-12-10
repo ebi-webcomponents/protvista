@@ -447,22 +447,6 @@ const foldseekLink = (accession: string, sourceDB: string) => {
   </a>`;
 };
 
-/**
- * Define `<nightingale-structure>`. It brings in Mol*, most of this package's
- * size, so it loads when a panel is first put on a page, not with the module.
- * A viewer rendered before then picks up its attributes once defined.
- */
-const loadStructureViewer = async () => {
-  try {
-    const { default: NightingaleStructure } = await import(
-      '@nightingale-elements/nightingale-structure'
-    );
-    loadComponent('nightingale-structure', NightingaleStructure);
-  } catch (error) {
-    console.warn('Failed to load the 3D structure viewer:', error);
-  }
-};
-
 const styleId = 'protvista-styles';
 let colorSchemeInstanceCounter = 0;
 
@@ -485,6 +469,9 @@ class ProtvistaUniprotStructure extends LitElement {
 
   @state()
   private entryChains = '';
+
+  @state()
+  private viewerFailed = false;
 
   private columns: ColumnConfig<ProcessedStructureData>[] = [];
   selectedId?: string;
@@ -678,8 +665,33 @@ class ProtvistaUniprotStructure extends LitElement {
     super.connectedCallback();
     warnLostProperties(this, { data: 'data' });
     // Not awaited: it downloads alongside the panel's data.
-    loadStructureViewer();
+    this.loadViewer();
     await this.load();
+  }
+
+  /**
+   * Define `<nightingale-structure>`. It brings in Mol*, most of this package's
+   * size, so it loads when a panel is first put on a page, not with the module.
+   * A viewer rendered before then picks up its attributes once defined.
+   */
+  private async loadViewer() {
+    try {
+      const { default: NightingaleStructure } = await import(
+        '@nightingale-elements/nightingale-structure'
+      );
+      loadComponent('nightingale-structure', NightingaleStructure);
+      this.viewerFailed = false;
+    } catch (error) {
+      console.warn('Failed to load the 3D structure viewer:', error);
+      this.viewerFailed = true;
+      this.dispatchEvent(
+        new CustomEvent<{ error: unknown }>('structure-viewer-error', {
+          detail: { error },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    }
   }
 
   /**
@@ -932,6 +944,11 @@ class ProtvistaUniprotStructure extends LitElement {
       flex: 4;
     }
 
+    .protvista-uniprot-structure__error {
+      flex: 4;
+      padding: 1rem;
+    }
+
     .protvista-uniprot-structure__meta .small {
       font-size: 0.75rem;
     }
@@ -1053,7 +1070,18 @@ class ProtvistaUniprotStructure extends LitElement {
               : nothing
           }
           ${
-            this.structureId
+            this.viewerFailed && (this.structureId || this.modelUrl)
+              ? html`<div
+                  class="protvista-uniprot-structure__error"
+                  role="alert"
+                >
+                  The 3D structure viewer could not be loaded. Please try
+                  reloading the page.
+                </div>`
+              : nothing
+          }
+          ${
+            this.structureId && !this.viewerFailed
               ? html`<nightingale-structure
                   structure-id=${this.structureId}
                   protein-accession=${this.accession}
@@ -1062,7 +1090,7 @@ class ProtvistaUniprotStructure extends LitElement {
               : nothing
           }
           ${
-            this.modelUrl
+            this.modelUrl && !this.viewerFailed
               ? html`<nightingale-structure
                   model-url=${this.modelUrl}
                   entry-chains=${this.entryChains || nothing}
