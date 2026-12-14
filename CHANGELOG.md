@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
 
