@@ -18,8 +18,8 @@
 import { shots } from './manifest.mjs';
 
 /**
- * What the 3D pane fetches for one PDB entry: the residue mapping, and the
- * model itself from the PDBe model server.
+ * What the 3D pane fetches for one PDB entry: PDBe's "updated" BinaryCIF,
+ * which carries the SIFTS residue mapping in the file itself.
  *
  * Derived from the shots rather than listed by hand. Which entry they name is
  * exactly what changed under the fixtures once already, and hand-listing is why
@@ -30,8 +30,7 @@ import { shots } from './manifest.mjs';
  * the fixtures exist for whatever the shots pin, in the ordinary unit suite.
  */
 export const structureUrls = (id) => [
-  `https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/${id}`,
-  `https://www.ebi.ac.uk/pdbe/model-server/v1/${id.toLowerCase()}/full?encoding=bcif`,
+  `https://www.ebi.ac.uk/pdbe/entry-files/download/${id.toLowerCase()}.bcif`,
 ];
 
 export const PINNED_STRUCTURES = [
@@ -74,6 +73,6 @@ export const SEED_URLS = [
   // from: without it a `structure: true` shot resolves no structure at all.
   'https://rest.uniprot.org/uniprotkb/P05067',
   'https://www.ebi.ac.uk/pdbe/pdbe-kb/3dbeacons/api/uniprot/summary/P05067.json?exclude_provider=pdbe',
-  // …and, for each structure a shot pins, the two URLs showing it needs.
+  // …and, for each structure a shot pins, the file showing it needs.
   ...PINNED_STRUCTURES.flatMap(structureUrls),
 ];

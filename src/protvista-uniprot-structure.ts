@@ -9,9 +9,7 @@ import {
 } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import NightingaleStructure, {
-  type AlphaFoldPayload,
-} from '@nightingale-elements/nightingale-structure';
+import type { AlphaFoldPayload } from '@nightingale-elements/nightingale-structure';
 import ProtvistaUniprotDatatable, {
   type ColumnConfig,
 } from './protvista-uniprot-datatable.js';
@@ -156,6 +154,8 @@ export type ProcessedStructureData = {
   method?: string;
   resolution?: string;
   chain?: string;
+  /** The chains that are the entry itself, where `chain` can list partners. */
+  entryChains?: string;
   positions?: string;
   downloadUrl?: string;
   sourceDBLink?: string;
@@ -276,6 +276,28 @@ const processAFData = (
     });
 };
 
+/**
+ * The chains of a model that are the entry, leaving out the proteins it is in
+ * complex with. A checksum lookup can find the entry's sequence under another
+ * accession, so a model's only protein counts as the entry too.
+ */
+const getEntryChains = (
+  entities: BeaconsData['structures'][number]['summary']['entities'] | undefined,
+  accession: string | undefined
+): string | undefined => {
+  const proteins =
+    entities?.filter((entity) => entity.identifier_category === 'UNIPROT') ??
+    [];
+  const isSingleProtein =
+    new Set(proteins.map(({ identifier }) => identifier)).size === 1;
+  return (
+    proteins
+      .filter(({ identifier }) => isSingleProtein || identifier === accession)
+      .flatMap(({ chain_ids }) => chain_ids)
+      .join(', ') || undefined
+  );
+};
+
 const process3DBeaconsData = (
   data: BeaconsData,
   accession: string | undefined,
@@ -328,6 +350,7 @@ const process3DBeaconsData = (
             entity.identifier_category === 'UNIPROT' ? entity.chain_ids : []
           )
           .join(', ') || undefined,
+      entryChains: getEntryChains(summary.entities, accession),
       oligomericState: summary.oligomeric_state || undefined,
       method: sourceMethods.get(summary.provider) || undefined,
     })) || []
@@ -444,6 +467,12 @@ class ProtvistaUniprotStructure extends LitElement {
   @state()
   private modelUrl = '';
 
+  @state()
+  private entryChains = '';
+
+  @state()
+  private viewerFailed = false;
+
   private columns: ColumnConfig<ProcessedStructureData>[] = [];
   selectedId?: string;
   noTable?: boolean;
@@ -454,7 +483,6 @@ class ProtvistaUniprotStructure extends LitElement {
 
   constructor() {
     super();
-    loadComponent('nightingale-structure', NightingaleStructure);
     // Registered unconditionally (even when no-table is set) so the import is
     // preserved through tree-shaking; the element only renders when noTable is
     // false, so an unused registration is cheap.
@@ -636,7 +664,34 @@ class ProtvistaUniprotStructure extends LitElement {
   async connectedCallback() {
     super.connectedCallback();
     warnLostProperties(this, { data: 'data' });
+    // Not awaited: it downloads alongside the panel's data.
+    this.loadViewer();
     await this.load();
+  }
+
+  /**
+   * Define `<nightingale-structure>`. It brings in Mol*, most of this package's
+   * size, so it loads when a panel is first put on a page, not with the module.
+   * A viewer rendered before then picks up its attributes once defined.
+   */
+  private async loadViewer() {
+    try {
+      const { default: NightingaleStructure } = await import(
+        '@nightingale-elements/nightingale-structure'
+      );
+      loadComponent('nightingale-structure', NightingaleStructure);
+      this.viewerFailed = false;
+    } catch (error) {
+      console.warn('Failed to load the 3D structure viewer:', error);
+      this.viewerFailed = true;
+      this.dispatchEvent(
+        new CustomEvent<{ error: unknown }>('structure-viewer-error', {
+          detail: { error },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    }
   }
 
   /**
@@ -816,7 +871,14 @@ class ProtvistaUniprotStructure extends LitElement {
   }
 
   private applySelection(row: ProcessedStructureData) {
-    const { id, source, downloadUrl, amAnnotationsUrl, oligomericState } = row;
+    const {
+      id,
+      source,
+      downloadUrl,
+      amAnnotationsUrl,
+      oligomericState,
+      entryChains,
+    } = row;
 
     if (
       this.checksum ||
@@ -824,6 +886,9 @@ class ProtvistaUniprotStructure extends LitElement {
       (source === 'AlphaFold DB' && oligomericState !== 'Monomer')
     ) {
       this.modelUrl = downloadUrl ?? '';
+      // Model files carry no SIFTS mapping, so the viewer needs the entry's
+      // chains to emphasize it.
+      this.entryChains = entryChains ?? '';
       // Reset the rest
       this.structureId = undefined;
       this.metaInfo = undefined;
@@ -877,6 +942,25 @@ class ProtvistaUniprotStructure extends LitElement {
       z-index: 40000;
       width: 100%;
       flex: 4;
+    }
+
+    /* Matches the viewer's error panel (styles/error-styles.ts), whose rules
+         only apply inside <protvista-uniprot>. */
+    .protvista-uniprot-structure__error {
+      flex: 4;
+      align-self: flex-start;
+      box-sizing: border-box;
+      margin: 0.5rem 0;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      color: #b3261e;
+      border: 1px solid #c5c8cc;
+      border-left: 4px solid #b3261e;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.4;
     }
 
     .protvista-uniprot-structure__meta .small {
@@ -1000,7 +1084,18 @@ class ProtvistaUniprotStructure extends LitElement {
               : nothing
           }
           ${
-            this.structureId
+            this.viewerFailed && (this.structureId || this.modelUrl)
+              ? html`<div
+                  class="protvista-uniprot-structure__error"
+                  role="alert"
+                >
+                  The 3D structure viewer could not be loaded. Please try
+                  reloading the page.
+                </div>`
+              : nothing
+          }
+          ${
+            this.structureId && !this.viewerFailed
               ? html`<nightingale-structure
                   structure-id=${this.structureId}
                   protein-accession=${this.accession}
@@ -1009,9 +1104,10 @@ class ProtvistaUniprotStructure extends LitElement {
               : nothing
           }
           ${
-            this.modelUrl
+            this.modelUrl && !this.viewerFailed
               ? html`<nightingale-structure
                   model-url=${this.modelUrl}
+                  entry-chains=${this.entryChains || nothing}
                 ></nightingale-structure>`
               : nothing
           }
