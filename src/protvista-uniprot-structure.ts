@@ -695,23 +695,40 @@ class ProtvistaUniprotStructure extends LitElement {
   }
 
   /**
-   * Load again when a URL override is set or changed after the first load
-   * (the viewer hands on new ones when a `data-*` value they use changes).
-   * The first update, which carries the attributes the element was created
-   * with, finds the URLs `connectedCallback` already asked for and does
-   * nothing.
+   * Load again when the entry changes (`accession` or `checksum`) or a URL
+   * override is set or changed after the first load (the viewer hands on new
+   * ones when a `data-*` value they use changes). The first update, which
+   * carries the attributes the element was created with, finds the URLs
+   * `connectedCallback` already asked for and does nothing.
    */
   private reloadIfUrlsChanged(changed: PropertyValues) {
+    const entryChanged = changed.has('accession') || changed.has('checksum');
     if (
       this.requestedUrls !== undefined &&
-      (changed.has('uniprotUrl') ||
+      (entryChanged ||
+        changed.has('uniprotUrl') ||
         changed.has('alphafoldUrl') ||
         changed.has('beaconsUrl') ||
         changed.has('beaconsChecksumUrl')) &&
       this.requestUrls().join('\n') !== this.requestedUrls
     ) {
+      if (entryChanged) this.resetForNewEntry();
       this.load();
     }
+  }
+
+  /**
+   * The previous entry's rows, selection, viewer and colour theme must not
+   * stay on screen beside the new entry's links. Bumping the generation also
+   * drops any response still in flight for the old entry.
+   */
+  private resetForNewEntry() {
+    this.loadGeneration++;
+    this.data = undefined;
+    this.selectedId = undefined;
+    this.colorTheme = 'alphafold';
+    this.loading = true;
+    this.clearViewer();
   }
 
   /** The URLs the latest `load()` asked for, joined for comparison. */
