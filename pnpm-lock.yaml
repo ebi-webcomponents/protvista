@@ -174,8 +174,8 @@ importers:
         specifier: ^1.8.0
         version: 1.8.0
       '@markdoc/markdoc':
-        specifier: ^0.5.14
-        version: 0.5.14(@types/react@19.3.3)(react@18.3.1)
+        specifier: ^0.7.0
+        version: 0.7.0(@types/react@19.3.3)(react@18.3.1)
       '@nightingale-elements/nightingale-colored-sequence':
         specifier: 5.12.0
         version: 5.12.0
@@ -1335,8 +1335,8 @@ packages:
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
-  '@markdoc/markdoc@0.5.14':
-    resolution: {integrity: sha512-3t0YGkTW+ZecVcJgX/5/RLYC6ufpBOW7W/D2OG6M5ctBYbiGQeZ3VCp5dle7T3ptHdKv5QBOg0742OBZOrRUIg==}
+  '@markdoc/markdoc@0.7.0':
+    resolution: {integrity: sha512-ucOnEIfrIu6HePyZiWEDCXmDumXtxmvm6K/avyzurPqQD34VAYGAFnxz9Kxg5mXfPTMHcNxoWsmLyOZmYhWtiQ==}
     engines: {node: '>=14.7.0'}
     peerDependencies:
       '@types/react': '*'
@@ -7937,7 +7937,7 @@ snapshots:
 
   '@marijn/find-cluster-break@1.0.4': {}
 
-  '@markdoc/markdoc@0.5.14(@types/react@19.3.3)(react@18.3.1)':
+  '@markdoc/markdoc@0.7.0(@types/react@19.3.3)(react@18.3.1)':
     dependencies:
       '@types/react': 19.3.3
     optionalDependencies:
