@@ -254,7 +254,7 @@ describe('structure panel: keyboard (2.1.2, 2.4.3, 2.4.7, 2.4.11, 3.2.1)', () =>
 });
 
 describe('datatable: focus under the sticky header (2.4.11)', () => {
-  it('arrowing up through a scrolled table hides the focused row under the header (#428)', async () => {
+  it('arrowing up through a scrolled table keeps every focused row clear of the header (#428)', async () => {
     const before = button('Before the table');
     const table = add(document.createElement('protvista-uniprot-datatable')) as unknown as ProtvistaUniprotDatatable<{ id: string; source: string; method: string }>;
     (table as unknown as HTMLElement).style.setProperty('--protvista-datatable-max-height', '240px');
@@ -281,13 +281,7 @@ describe('datatable: focus under the sticky header (2.4.11)', () => {
       const row = deepActive()!;
       if (!partlyVisible(row)) hidden.push(row.getAttribute('data-id')!);
     }
-    // Issue #428. Once the table has to scroll up, the browser brings
-    // the focused row to the top edge of the scroll box, where the sticky
-    // header (with its filters) covers it completely. When the table keeps
-    // rows clear of the header (`scroll-padding-top`, or scrolling them in
-    // itself), expect no hidden rows here.
-    expect(hidden.length).toBeGreaterThan(20);
-    expect(hidden).toContain('1');
+    expect(hidden).toEqual([]);
   });
 });
 
