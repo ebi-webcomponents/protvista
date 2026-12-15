@@ -209,7 +209,7 @@ describe('structure panel: keyboard (2.1.2, 2.4.3, 2.4.7, 2.4.11, 3.2.1)', () =>
   // keyboard user is moved out of the filter after one step. When focus
   // stays on the filter, expect `filter` here.
   // Not on macOS, where ArrowDown opens the <select> instead (see above).
-  it.skipIf(/Mac/.test(navigator.platform))('changing a table filter moves focus to a row (#427)', async () => {
+  it.skipIf(/Mac/.test(navigator.platform))('changing a table filter keeps focus on the filter (#427)', async () => {
     const { panel } = await mountPanel();
     const table = panel.querySelector('protvista-uniprot-datatable')!;
     const filter = table.shadowRoot!.querySelector<HTMLSelectElement>('select[data-key="method"]')!;
@@ -218,7 +218,7 @@ describe('structure panel: keyboard (2.1.2, 2.4.3, 2.4.7, 2.4.11, 3.2.1)', () =>
     await (table as unknown as { updateComplete: Promise<unknown> }).updateComplete;
     expect(filter.value).not.toBe('');
     expect(table.shadowRoot!.querySelectorAll('tbody tr[data-id]').length).toBeLessThan(ROWS.length);
-    expect(deepActive()?.getAttribute('role')).toBe('option');
+    expect(deepActive()).toBe(filter);
   });
 
   // The radios are the browser's own 13 px controls, one per line. In a
