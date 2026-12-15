@@ -278,6 +278,13 @@ export class ProtvistaUniprotDatatable<
   }
 
   protected override updated(changed: PropertyValues) {
+    const scrollContainer =
+      this.renderRoot.querySelector<HTMLElement>('.scroll-container');
+    const thead = this.renderRoot.querySelector<HTMLElement>('thead');
+    if (scrollContainer && thead) {
+      scrollContainer.style.scrollPaddingTop = `${thead.offsetHeight}px`;
+    }
+
     if (
       (changed.has('filters') ||
         changed.has('data') ||
