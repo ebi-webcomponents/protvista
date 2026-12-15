@@ -278,10 +278,11 @@ export class ProtvistaUniprotDatatable<
   }
 
   protected override updated(changed: PropertyValues) {
+    const inFilter = this.shadowRoot?.activeElement instanceof HTMLSelectElement;
     if (
-      (changed.has('filters') ||
-        changed.has('data') ||
-        changed.has('selectedId')) &&
+      (changed.has('data') ||
+        changed.has('selectedId') ||
+        (changed.has('filters') && !inFilter)) &&
       this.filteredData.length &&
       this.matches(':focus-within')
     ) {
