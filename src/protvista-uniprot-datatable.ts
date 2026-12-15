@@ -278,7 +278,7 @@ export class ProtvistaUniprotDatatable<
   }
 
   protected override updated(changed: PropertyValues) {
-    const inFilter = this.renderRoot.activeElement instanceof HTMLSelectElement;
+    const inFilter = this.shadowRoot?.activeElement instanceof HTMLSelectElement;
     if (
       (changed.has('data') ||
         changed.has('selectedId') ||
