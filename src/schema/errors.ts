@@ -59,8 +59,8 @@ export const isError = (issue: ValidationIssue): boolean =>
  *   - codes the loader (`load.ts`) raises at config-load time, because only
  *     it knows the host, the `extends:` chain or a fetched file:
  *     `missing-protein`, `cannot-resolve-sequence`, the host-attribute form
- *     of `accession-and-sequence`, and the `extends:` summary form of
- *     `needs-accession`.
+ *     of `accession-and-sequence`, the `extends:` summary form of
+ *     `needs-accession`, and `yaml-indentation`.
  *
  * Structural Ajv errors are bucketed under `schema` so consumers can
  * distinguish structural from semantic failures without string-matching
@@ -206,6 +206,15 @@ export type ValidationIssueCode =
    * data. The track renders as written.
    */
   | 'tooltip-field-miss'
+  /**
+   * The config's YAML has a multi-line `[…]`, `{…}` or quoted value with a
+   * line, often the closing bracket, indented no further than its key.
+   * `js-yaml` 4.x reads it and 5.x, which the next major version will use,
+   * rejects it. Raised by the loader, which has the text, at
+   * `severity: 'warning'`: at `/` for the config itself and at `/extends`,
+   * naming the target, for a base. The config loads as written.
+   */
+  | 'yaml-indentation'
   // ── Extends resolution ─────────────────────────────────
   /** The `extends` chain forms a cycle (a → b → a). */
   | 'circular-extends'

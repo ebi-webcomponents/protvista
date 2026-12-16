@@ -132,6 +132,19 @@ rows:
 });
 
 describe('lintConfig', () => {
+  it('marks the line whose YAML the next major version will reject', async () => {
+    const text = `accession: P05067
+rows: [
+  { id: X, tracks: [{ id: y, kind: features, data: ./hits.csv }] }
+]
+`;
+    const { diagnostics } = await lintConfig(text);
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0].code).toBe('yaml-indentation');
+    expect(diagnostics[0].severity).toBe('warning');
+    expect(text.slice(diagnostics[0].from, diagnostics[0].to)).toBe(']');
+  });
+
   it('returns the config it parsed, without the injected accession', async () => {
     const text = VALID.replace('accession: P05067\n', '');
     const result = await lintConfig(text, 'P05067');

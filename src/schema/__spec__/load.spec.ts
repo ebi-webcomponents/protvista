@@ -21,6 +21,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { loadConfig, loadConfigWithSource } from '../load.js';
 import { ConfigValidationError } from '../errors.js';
 import { createRegistry } from '../registry.js';
+import { parseConfigText } from '../parse.js';
 
 const minimalValidObject = () => ({
   rows: [
@@ -255,6 +256,57 @@ describe('loadConfigWithSource — warnings', () => {
       'format-overrides-extension',
     ]);
     expect(loaded.issues[0].severity).toBe('warning');
+  });
+
+  // The closing bracket sits at its key's column: js-yaml 4.x reads it, 5.x
+  // rejects it.
+  const underIndented = `accession: P05067
+rows: [
+  { id: X, tracks: [{ id: y, kind: features, data: ./hits.csv }] }
+]
+`;
+
+  it('warns about YAML the next major version will reject, and still loads', async () => {
+    const loaded = await loadConfigWithSource(underIndented);
+    expect(loaded.issues).toEqual([
+      expect.objectContaining({
+        path: '/',
+        code: 'yaml-indentation',
+        severity: 'warning',
+        message: expect.stringContaining('Line 4 '),
+      }),
+    ]);
+    expect(loaded.config.rows).toHaveLength(1);
+  });
+
+  it('names the extends target whose YAML needs indenting', async () => {
+    const loaded = await loadConfigWithSource(
+      { extends: './base.yaml', rows: [] },
+      { extendsFetcher: async () => underIndented }
+    );
+    expect(loaded.issues).toEqual([
+      expect.objectContaining({
+        path: '/extends',
+        code: 'yaml-indentation',
+        message: expect.stringContaining("'./base.yaml'"),
+      }),
+    ]);
+  });
+
+  it.each([
+    ['a brace', 'a: {\n  b: 1\n}\n', [3]],
+    ['a double-quoted value', 'a: "one\ntwo"\n', [2]],
+    ['a single-quoted value', "a: 'one\ntwo'\n", [2]],
+    ['two brackets closing on one line', 'a: [[\n  1\n]]\n', [3]],
+    ['two separate values', 'a: [\n  1\n]\nb: [\n  1\n]\n', [3, 6]],
+    ['an indented bracket', 'a: [\n  1\n  ]\n', []],
+    ['a block scalar', 'a: |\n  one\n  two\n', []],
+    ['an unknown directive', '%FOO bar\n---\na: 1\n', []],
+    ['JSON', '{\n"a": [\n1\n]\n}', []],
+  ])('reports the lines to indent for %s', async (_, text, expected) => {
+    const lines: number[] = [];
+    await parseConfigText(text, 'auto', (_issue, line) => lines.push(line));
+    expect(lines).toEqual(expected);
   });
 
   it('returns no issues for a clean config', async () => {

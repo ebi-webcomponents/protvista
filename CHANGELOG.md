@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Deprecated: under-indented multi-line YAML values
+
+A config whose multi-line `[…]`, `{…}` or quoted value has a line indented no
+further than its key, most often the closing bracket, still loads but now
+raises a `yaml-indentation` warning that names the line. The next major version
+will reject it, because it moves to `js-yaml` 5. Indent the line to fix it:
+
+```yaml
+# Before
+rows: [
+  { id: SITES, kind: features, data: ./sites.csv }
+]
+# After
+rows: [
+  { id: SITES, kind: features, data: ./sites.csv }
+  ]
+```
+
+JSON configs are not affected.
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

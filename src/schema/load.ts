@@ -259,7 +259,10 @@ export async function loadConfigWithSource(
 ): Promise<LoadedConfig> {
   const registry = opts.registry ?? createRegistry();
 
-  const parsed = await parseInput(input, opts.format ?? 'auto');
+  const parseWarnings: ValidationIssue[] = [];
+  const onWarning = (issue: ValidationIssue) => parseWarnings.push(issue);
+
+  const parsed = await parseInput(input, opts.format ?? 'auto', onWarning);
 
   // `extends` resolution runs BETWEEN parse and validate so partial
   // child configs (e.g. `extends: "./base-config.yaml"` plus one
@@ -270,7 +273,7 @@ export async function loadConfigWithSource(
   // presence in the pipeline.
   // `mergeExtends` strips `extends`, so note now whether the config used it.
   const extended = isPlainObject(parsed) && parsed.extends !== undefined;
-  const merged = await resolveExtends(parsed, opts);
+  const merged = await resolveExtends(parsed, opts, onWarning);
   const declaresSequence =
     isPlainObject(merged) && merged.sequence !== undefined;
 
@@ -290,6 +293,7 @@ export async function loadConfigWithSource(
     runtimeVariables: Object.keys(opts.variables ?? {}),
   });
   const issues = [
+    ...parseWarnings,
     ...result.issues,
     ...contextIssues(withAccession, result.issues, opts, extended),
   ];
@@ -446,7 +450,8 @@ function injectAccession(parsed: unknown, accession: string | undefined) {
 
 async function resolveExtends(
   parsed: unknown,
-  opts: LoadConfigOptions
+  opts: LoadConfigOptions,
+  onWarning: (issue: ValidationIssue) => void
 ): Promise<unknown> {
   // Non-object inputs (null, array, primitive) skip the merger; the
   // validator will reject them with a readable schema error.
@@ -458,6 +463,7 @@ async function resolveExtends(
   return mergeExtends(cfg, {
     resolver: opts.extendsResolver,
     fetcher: opts.extendsFetcher,
+    onWarning,
   });
 }
 
@@ -467,7 +473,8 @@ async function resolveExtends(
 
 async function parseInput(
   input: unknown,
-  format: ParseFormat
+  format: ParseFormat,
+  onWarning: (issue: ValidationIssue) => void
 ): Promise<unknown> {
   // Object input — nothing to parse.
   if (input !== null && typeof input === 'object') {
@@ -480,5 +487,5 @@ async function parseInput(
     );
   }
 
-  return parseConfigText(input, format);
+  return parseConfigText(input, format, onWarning);
 }
