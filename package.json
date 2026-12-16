@@ -134,7 +134,6 @@
     "@codemirror/state": "6.7.6",
     "@eslint/js": "10.0.1",
     "@lhci/cli": "0.17.0",
-    "@originjs/vite-plugin-commonjs": "1.0.3",
     "@types/color-hash": "2.0.0",
     "@types/js-yaml": "4.0.9",
     "@types/node": "26.6.12",
