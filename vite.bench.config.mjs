@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import envCompatible from 'vite-plugin-env-compatible';
-import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import svg from 'vite-plugin-svgo';
 
 const entry = (file) => fileURLToPath(new URL(file, import.meta.url));
@@ -18,7 +17,7 @@ const entry = (file) => fileURLToPath(new URL(file, import.meta.url));
 // repo-root `public/` (the published JSON Schema) into `site/`, so
 // `/protvista/schema/…` resolves (Astro copies `docs/public/`, not this one).
 export default defineConfig(({ command }) => ({
-  plugins: [viteCommonjs(), envCompatible(), svg()],
+  plugins: [envCompatible(), svg()],
   // Relative for the built page (served from a project Pages subpath); absolute
   // for the dev server so it resolves `/bench.html` as its own page.
   base: command === 'build' ? './' : '/',
