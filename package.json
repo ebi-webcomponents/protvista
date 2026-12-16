@@ -100,7 +100,7 @@
   "homepage": "https://ebi-webcomponents.github.io/protvista",
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
-    "@markdoc/markdoc": "^0.5.14",
+    "@markdoc/markdoc": "^0.7.0",
     "@nightingale-elements/nightingale-colored-sequence": "5.12.0",
     "@nightingale-elements/nightingale-filter": "5.12.0",
     "@nightingale-elements/nightingale-linegraph-track": "5.12.0",
