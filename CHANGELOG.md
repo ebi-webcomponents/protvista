@@ -97,6 +97,15 @@ The same protein now keeps its range when it loads again: when the viewer is
 moved to another place in the page, or given a new config. With an `accession`,
 the tracks used to go back to the whole sequence (#419).
 
+### Fixed: an open note closes on the click, not on the press
+
+An open ⓘ note or ⚠ badge popover now closes when you click outside it, not as
+soon as you press. A press that you move away and release somewhere else, such
+as dragging a track, leaves it open (WCAG 2.5.2), and so does a right-click.
+Escape, moving keyboard focus on and the button itself still close it. Selecting
+text in a group's ⚠ popover and releasing on the group's label no longer opens
+or closes the group (#430).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
