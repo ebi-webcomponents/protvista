@@ -285,6 +285,29 @@ describe('exportImage()', () => {
     expect(leftovers()).toBe(0);
   });
 
+  it('keeps the range the zoom buttons set, without the buttons', async () => {
+    const el = await mountViewer();
+    const x = featurePoint(el)[0];
+    await userEvent.click(el.querySelector('[aria-label="Zoom in"]'));
+    await vi.waitFor(() => expect(featurePoint(el)[0]).not.toBeCloseTo(x, 0));
+    const image = await decode(await el.exportImage({ scale: 2 }), 2);
+    expect(image.colors(...toolbarBox(el))).toEqual([WHITE.join(',')]);
+    expectColor(image.pixel(...featurePoint(el)), FEATURE_RGB);
+    // Residues 11 to 30 are shown, so the feature, 5 to 20, now reaches the
+    // left edge and ends halfway.
+    const [lab] = canvasTracks(el);
+    const at = (residue: number) =>
+      image.pixel(
+        featurePoint(el)[0] +
+          lab.getXFromSeqPosition(residue) -
+          lab.getXFromSeqPosition(12),
+        featurePoint(el)[1]
+      );
+    expectColor(at(11.5), FEATURE_RGB);
+    expectColor(at(20.5), FEATURE_RGB);
+    expectColor(at(22), WHITE);
+  });
+
   it('is three times the screen size by default', async () => {
     const el = await mountViewer();
     const image = await decode(await el.exportImage(), 3);

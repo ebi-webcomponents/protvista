@@ -19,7 +19,7 @@ itself or on one of its ancestors works. The three `protvista-*` events and
 | `structures-loaded` | `<protvista-uniprot-structure>` | The structure sources (PDBe, AlphaFold, 3D-Beacons) have been fetched and processed for the current accession — once per connection that has an `accession` or `checksum`. | `ReadonlyArray<ProcessedStructureData>` — rows with `id`, `source`, `method?`, `resolution?`, `chain?`, `positions?`, `downloadUrl?`, `sourceDBLink?`, `protvistaFeatureId`, `amAnnotationsUrl?`, `isoformId?`, `isoformIsCanonical?`, `oligomericState?`. | Yes | Yes |
 | `structure-viewer-error` | `<protvista-uniprot-structure>` | The 3D viewer (Mol*), which downloads when the panel is put on the page, could not be loaded. The panel shows a message in its place, and the structure table still works. | `{ error }` — whatever the import was rejected with, usually an `Error`. | Yes | Yes |
 | `row-click` | `<protvista-uniprot-datatable>` (the structure table inside `<protvista-uniprot-structure>`) | A table row is activated — a click on it, or selecting the focused row from the keyboard. | The row record itself — `ProcessedStructureData` for the structure table. | Yes | Yes |
-| `change` | `<protvista-uniprot>` and its tracks | The viewer sends one when the highlight is cleared: by a click on empty space in a track, by Escape, or by `clearHighlight()`. Only if something was highlighted. The tracks send one for a click or hover on a feature, and for a zoom or pan. See [The `change` event](#the-change-event). | `{ eventType: 'reset', highlight: null }` for a cleared highlight; a track's own carry `eventType`, `feature`, `coords`, `highlight` and `track`, or `display-start` and `display-end`. | Yes | No |
+| `change` | `<protvista-uniprot>` and its tracks | The viewer sends one when the highlight is cleared: by a click on empty space in a track, by Escape, or by `clearHighlight()`. Only if something was highlighted. It also sends one when a zoom or pan button is pressed, and when a new `accession` replaces the protein on screen. The tracks send one for a click or hover on a feature, and for a zoom or pan. See [The `change` event](#the-change-event). | `{ eventType: 'reset', highlight: null }` for a cleared highlight; `display-start` and `display-end` for a range; a track's own carry `eventType`, `feature`, `coords`, `highlight` and `track`, or `display-start` and `display-end`. | Yes | No |
 
 `composed: Yes` means the event crosses shadow DOM boundaries, so a listener
 outside the component's shadow root still sees it.
@@ -62,10 +62,25 @@ Most `change` events come from the Nightingale tracks and bubble through the
 viewer: a click or hover on a feature, a zoom, a pan. Their payload is
 described in [React host integration](/protvista/react-integration).
 
-The viewer sends one `change` of its own, when the highlight is cleared. A click
-on a feature highlights its range on every track and on the 3D structure, and
-that highlight goes away when the user clicks empty space in a track or presses
-Escape, or when your page calls `clearHighlight()`:
+The viewer also sends its own, in two cases.
+
+**The range on screen changes** because a
+[zoom or pan button](/protvista/embed#zoom-and-pan) was pressed, or because a
+new `accession` has replaced the protein on screen and is shown whole. The event
+has only `display-start` and `display-end`, like the one a drag sends, so the
+same listener follows both:
+
+```js
+viewer.addEventListener('change', (e) => {
+  const { 'display-start': start, 'display-end': end } = e.detail ?? {};
+  if (start && end) console.log(`residues ${start} to ${end}`);
+});
+```
+
+**The highlight is cleared.** A click on a feature highlights its range on every
+track and on the 3D structure, and that highlight goes away when the user clicks
+empty space in a track or presses Escape, or when your page calls
+`clearHighlight()`:
 
 ```js
 viewer.addEventListener('change', (e) => {
@@ -75,7 +90,7 @@ viewer.addEventListener('change', (e) => {
 myClearButton.addEventListener('click', () => viewer.clearHighlight());
 ```
 
-- `highlight` is `null` on this event, and there is no `feature`, `coords` or
+- `highlight` is `null` on that event, and there is no `feature`, `coords` or
   `track`.
 - Nothing is sent when nothing was highlighted.
 - Form controls inside the viewer, such as the variant filters, send the

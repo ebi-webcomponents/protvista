@@ -6,8 +6,9 @@
  * zoom/pan. Before any other listener sees one, the host fills in the facts a
  * consumer needs to build its own tooltip — which track the event came from
  * (`track`) and a single spelling of the event type (`eventType`). See
- * `docs/src/content/docs/react-integration.md`. The host also sends one of its
- * own, a `reset`, when the highlight is cleared (`clearHighlight()`).
+ * `docs/src/content/docs/react-integration.md`. The host also sends its own: a
+ * `reset` when the highlight is cleared (`clearHighlight()`), and a range when
+ * a zoom or pan button is pressed or a new `accession` replaces the protein.
  *
  * Pure module — types only.
  */

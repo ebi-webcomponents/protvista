@@ -132,6 +132,11 @@ const EXPECTED_STOPS = [
   /^div#splitter\[role=separator\] "Resize panels"$/,
   /^button "Customize"$/,
   /^button "Download image"$/,
+  /^button "Zoom out"$/,
+  /^button "Zoom in"$/,
+  /^button "Pan left"$/,
+  /^button "Pan right"$/,
+  /^button "Reset zoom"$/,
   /^div\[role=button\] "Lab hits"$/,
 ];
 
