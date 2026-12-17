@@ -23,6 +23,7 @@ export type NoticeCode = Extract<
   | 'unpaintable-color'
   | 'url-variable-unresolved'
   | 'unrendered-component'
+  | 'image-export-failed'
 >;
 
 /**
@@ -103,6 +104,9 @@ export const NOTICE_TEXT: Record<NoticeCode, (facts: NoticeFacts) => string> = {
       : names.length > 1
         ? `${names.length} tracks can't be displayed in this viewer: ${quoteAll(names)}.`
         : "A track can't be displayed in this viewer.",
+  // The likeliest cause, and the one a visitor can do something about.
+  'image-export-failed': () =>
+    "The image couldn't be made. If the view is very long, close some groups and try again.",
 };
 
 /** Buttons, headings and announcements. */
@@ -157,8 +161,8 @@ export const MAX_NOTES_PER_ANCHOR = 200;
  * on at runtime shows what already happened.
  *
  * `lifecycle` says what clears it: a new config (`config`), a new load of its
- * track (`load`), or a new config as well (`api` — `setTrackData()` misuse,
- * which no load repeats).
+ * track (`load`), a new config as well (`api` — `setTrackData()` misuse,
+ * which no load repeats), or the next image export or full load (`export`).
  */
 export interface Note {
   /** `'viewer'`, or the `${rowId}-${trackId}` key of the track it is about. */
@@ -180,7 +184,7 @@ export interface Note {
   factKeys?: { names?: string[]; partial?: string[] };
   /** What identifies it when its text does not (see `NoteOptions.noteKey`). */
   key?: string;
-  lifecycle: 'config' | 'load' | 'api';
+  lifecycle: 'config' | 'load' | 'api' | 'export';
   /** How many identical `api` notes this one stands for. */
   repeat: number;
 }
@@ -228,7 +232,9 @@ function newNote(
         ? 'config'
         : report.phase === 'set-track-data'
           ? 'api'
-          : 'load',
+          : report.phase === 'image-export'
+            ? 'export'
+            : 'load',
     repeat: 1,
   };
 }

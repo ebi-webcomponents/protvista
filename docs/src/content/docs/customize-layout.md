@@ -93,6 +93,9 @@ than rendering an empty frame.
 
 Changes apply and persist live, so there is no separate save step.
 
+[Saving the view as an image](/protvista/embed#save-the-view-as-an-image)
+closes Customize mode first, so the image has no controls or stubs in it.
+
 ### Accessibility
 
 Customize mode is built to WCAG 2.1 AA:

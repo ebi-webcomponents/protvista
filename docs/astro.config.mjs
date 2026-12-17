@@ -87,6 +87,9 @@ export default defineConfig({
         'color-hash',
         'ajv',
         'js-yaml',
+        // Imported on the first image export; found then, it would reload
+        // the page mid-export.
+        '@zumer/snapdom',
         '@floating-ui/dom',
         'codemirror',
         '@codemirror/state',

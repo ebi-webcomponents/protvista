@@ -174,6 +174,20 @@ describe('source authors ESM-resolvable relative specifiers', () => {
   });
 });
 
+describe('the image capture library loads on first use', () => {
+  it('is imported only with import(), or for its types', () => {
+    const statics = /^\s*(?:import|export)\s+(?!type\b)[^;]*?['"]@zumer\/snapdom['"]/m;
+    const lazy = /import\(\s*['"]@zumer\/snapdom['"]\s*\)/;
+    const users: string[] = [];
+    for (const rel of sourceModules()) {
+      const src = stripComments(read(rel));
+      expect(statics.test(src), rel).toBe(false);
+      if (lazy.test(src)) users.push(rel);
+    }
+    expect(users).toEqual(['src/export/capture.ts']);
+  });
+});
+
 // Gate on the Vite bundle rather than on `dist/` existing: these mean
 // something only after a real `pnpm build`. Nothing in CI builds before
 // testing, so treat a green run here as evidence only when you built first.
@@ -227,6 +241,30 @@ describe.skipIf(!pkg.module || !existsSync(resolve(root, pkg.module)))(
       );
 
       expect(excluded).toEqual([]);
+    });
+
+    it('keeps the image capture library out of every static import graph', () => {
+      // Its own log prefix, which survives minification.
+      const MARKER = '[SnapDOM]';
+      const carriers = distEntries().filter(
+        (rel) => /\.(m?js)$/.test(rel) && read(rel).includes(MARKER)
+      );
+      expect(carriers).toHaveLength(1);
+
+      // Everything a page downloads up front: each entry, and what it
+      // imports statically, followed to the end.
+      const seen = new Set<string>();
+      const visit = (rel: string) => {
+        if (seen.has(rel)) return;
+        seen.add(rel);
+        const specs = read(rel).matchAll(
+          /(?:\bfrom\s*|\bimport\s*)["'](\.\/[^"']+)["']/g
+        );
+        for (const [, spec] of specs) visit(`dist/${bare(spec)}`);
+      };
+      declared.filter((rel) => rel.endsWith('.mjs')).forEach(visit);
+      expect(seen.size).toBeGreaterThan(declared.length / 2);
+      expect([...seen]).not.toContain(carriers[0]);
     });
 
     it('leaves no process.env.NODE_ENV for a browser to trip on', () => {

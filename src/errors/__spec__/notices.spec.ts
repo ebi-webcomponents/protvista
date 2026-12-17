@@ -76,6 +76,12 @@ describe('visitor sentences', () => {
     );
   });
 
+  it('says an image could not be made, and what to try', () => {
+    expect(NOTICE_TEXT['image-export-failed']({})).toBe(
+      "The image couldn't be made. If the view is very long, close some groups and try again."
+    );
+  });
+
   it('never names a URL, a file, a variable, or hedges a plural', () => {
     const facts = [
       {},

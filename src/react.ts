@@ -46,6 +46,8 @@ export interface ProtvistaUniprotProps extends ElementProps<ProtvistaUniprot> {
   'quiet-notices'?: boolean;
   /** Author mode: list every warning on the viewer. */
   'show-warnings'?: boolean;
+  /** Show a "Download image" button beside Customize. */
+  'image-export'?: boolean;
   /** Property only — import the element before rendering, or use a ref. */
   viewerConfig?: ProtvistaViewerConfig | string;
   /** Property only — import the element before rendering, or use a ref. */

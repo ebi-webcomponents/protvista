@@ -111,6 +111,8 @@ Reactive properties on the `<protvista-uniprot>` element (HTML attribute name in
 - `noPersistLayout` [`no-persist-layout`]: `boolean` (default `false`) — opts out of layout persistence (a user's reorder/show-hide is neither restored on mount nor saved to localStorage or the `?layout=` URL). See [Customize the layout](https://ebi-webcomponents.github.io/protvista/customize-layout).
 - `quietNotices` [`quiet-notices`]: `boolean` (default `false`) — turns off the visitor notices, the quiet ⓘ that tells a visitor when the view is incomplete or misleading. The `protvista-error` event is unaffected. See [What visitors and authors see](https://ebi-webcomponents.github.io/protvista/troubleshooting#what-visitors-and-authors-see).
 - `showWarnings` [`show-warnings`]: `boolean` (default `false`) — author mode: lists every warning on its track or the viewer, with the console's text, and expands error badges and the error panel into their full detail. Equivalent to `showWarnings: true` in the config; either turns it on.
+- `imageExport` [`image-export`]: `boolean` (default `false`) — shows a **Download image** button beside Customize, which saves the view as `protvista.png`.
+- `exportImage(opts?: { scale?: number }): Promise<Blob>` — the view as a PNG, with or without the button. `scale` is image pixels per CSS pixel (default 3). The controls and the 3D structure are left out. See [Save the view as an image](https://ebi-webcomponents.github.io/protvista/embed#save-the-view-as-an-image).
 
 ### Highlight
 

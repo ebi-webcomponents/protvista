@@ -1195,6 +1195,13 @@ interface ProtvistaRuntimeAPI {
   setConfig(config: ProtvistaViewerConfig): void;
 
   /**
+   * The viewer as a PNG, without its controls or the 3D structure.
+   * `scale` is image pixels per CSS pixel (default 3). The `image-export`
+   * attribute adds a "Download image" button that calls it.
+   */
+  exportImage(opts?: { scale?: number }): Promise<Blob>;
+
+  /**
    * Subscribe to viewer events (selection, zoom, data-loaded).
    */
   on(event: string, callback: (detail: unknown) => void): void;
@@ -1227,7 +1234,8 @@ type ProtvistaErrorPhase =
   | 'track-fetch'         // a track's URL failed (network / HTTP 5xx / unparseable)
   | 'set-track-data'      // misuse of the setTrackData() escape hatch
   | 'transform-calculate' // a `calculate` expression threw (see transform-engine.md)
-  | 'tooltip-field-miss'; // an authored dataTooltip names a field no record on the track carries
+  | 'tooltip-field-miss'  // an authored dataTooltip names a field no record on the track carries
+  | 'image-export';       // the "Download image" button could not make the image
 
 interface ProtvistaErrorDetail {
   phase: ProtvistaErrorPhase;
