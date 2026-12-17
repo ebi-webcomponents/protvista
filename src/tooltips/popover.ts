@@ -17,12 +17,12 @@
  *
  * Dismissal: any click outside the popover, clicking a group label
  * (which toggles the group's track strip and would otherwise leave
- * the popover stranded mid-air), Escape, or any scroll on the document
- * (capture phase — catches scrolls on any ancestor). Scroll *dismisses*
- * rather than repositions on purpose: the click point is a page
- * coordinate, and a repositioning popover sliding across the track as
- * the user scrolls reads as UI noise. A dismissed popover can be
- * re-opened with a fresh click.
+ * the popover stranded mid-air), Escape, a `reset` change (the highlight
+ * was cleared), or any scroll on the document (capture phase — catches
+ * scrolls on any ancestor). Scroll *dismisses* rather than repositions on
+ * purpose: the click point is a page coordinate, and a repositioning
+ * popover sliding across the track as the user scrolls reads as UI noise.
+ * A dismissed popover can be re-opened with a fresh click.
  *
  * The module deliberately has zero dependencies on lit or the rest of
  * ProtVista. Callers hand it a host element and an optional `enabled`
@@ -271,8 +271,9 @@ export function installClickTooltip(
   // -------------------------------------------------------------------------
 
   const onChange = (e: Event) => {
-    if (!enabled()) return;
     const detail = (e as CustomEvent<ProtvistaChangeEventDetail>).detail;
+    if (detail?.eventType === 'reset') hide();
+    if (!enabled()) return;
     if (!detail || detail.eventType !== 'click') return;
     const html = detail.feature?.tooltipContent;
     if (!html) {

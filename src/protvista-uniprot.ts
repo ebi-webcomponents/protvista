@@ -22,6 +22,7 @@ import type { TransformedVariant } from './schema/adapters/variation-adapter.js'
 
 import { loadComponent } from './utils/index.js';
 import {
+  RENDERABLE_COMPONENTS,
   STRUCTURAL_COMPONENTS,
   registerBuiltinComponents,
 } from './built-in-components.js';
@@ -437,6 +438,19 @@ const issuePath = (row: NormalizedRow, trackId: string): string =>
  * the next one.
  */
 const MOVED_HIGHLIGHT_MS = 2000;
+
+/**
+ * The elements where a click that selects nothing clears the highlight:
+ * every track `getTrack()` draws, and the two sequence rows. Not the heatmap,
+ * which has no empty space: a click on any cell highlights its position, and
+ * the only other thing to click is its own pinned tooltip.
+ */
+const CLICK_CLEARS_IN = [
+  'nightingale-sequence',
+  ...RENDERABLE_COMPONENTS.map(([name]) => name).filter(
+    (name) => name !== 'nightingale-sequence-heatmap'
+  ),
+].join(',');
 
 /** Monotonic per-page counter giving each element a unique id nonce. */
 let protvistaInstanceSeq = 0;
@@ -930,6 +944,10 @@ class ProtvistaUniprot extends LitElement {
     // the built-in popover and any consumer listener, even one added before
     // this element upgraded — so they all see the enriched `detail`.
     this.addEventListener('change', this._onChangeCapture, { capture: true });
+    // On the way down and on the way back up, either side of the track's own
+    // click handler: see `_onClick`.
+    this.addEventListener('click', this._onClickCapture, { capture: true });
+    this.addEventListener('click', this._onClick);
     this.openGroups = [];
     this._customizeMode = false;
     this.noPersistLayout = false;
@@ -3755,6 +3773,7 @@ class ProtvistaUniprot extends LitElement {
    *   - records zoom/pan (`display-start` / `display-end`);
    *   - copies `nightingale-linegraph-track`'s lowercase `eventtype` to
    *     `eventType`, so there is one spelling for every track;
+   *   - notes that a track answered the click under way (see `_onClick`);
    *   - fills in a line-graph click, which Nightingale sends without a
    *     feature (see `_fillLinegraphClick`);
    *   - sets `detail.track` — which row/track the event came from, with the
@@ -3776,6 +3795,9 @@ class ProtvistaUniprot extends LitElement {
     }
     if (detail.eventType === undefined && detail.eventtype !== undefined) {
       detail.eventType = detail.eventtype;
+    }
+    if (detail.eventType === 'click' || detail.eventType === 'reset') {
+      this._clickAnswered = true;
     }
 
     const origin = this._originOf(e);
@@ -3899,8 +3921,75 @@ class ProtvistaUniprot extends LitElement {
     }
   }
 
+  // ── Clearing the highlight ──────────────────────────────────
+
+  /**
+   * Clear the click highlight on every track and on the 3D structure, as
+   * Escape or a click on empty track space does. Listeners see a `change`
+   * with `eventType: 'reset'` and `highlight: null`, which also closes the
+   * click tooltip. Sends nothing when nothing is highlighted.
+   */
+  clearHighlight(): void {
+    // The heatmap pins a tooltip of its own on a click. Taken out directly:
+    // its close button would send a second `change`.
+    this.querySelectorAll('.heatmap-pinned-tooltip-box').forEach((box) =>
+      box.remove()
+    );
+    const manager = this.querySelector('nightingale-manager');
+    // The manager writes the highlight to everything registered with it.
+    if (!manager?.querySelector('[highlight]:not([highlight=""])')) return;
+    const detail: ProtvistaChangeEventDetail = {
+      eventType: 'reset',
+      highlight: null,
+    };
+    manager.dispatchEvent(new CustomEvent('change', { detail, bubbles: true }));
+  }
+
+  /**
+   * Whether a track answered the click now being dispatched with a `change`.
+   * Reset as each click starts, so a `reset` sent at any other time (Escape,
+   * `clearHighlight()`) can't be taken for the answer to the next click.
+   */
+  private _clickAnswered = false;
+
+  private _onClickCapture = (): void => {
+    this._clickAnswered = false;
+  };
+
+  /**
+   * Nightingale says nothing about a click on empty space, so a click in a
+   * track that no track answered clears the highlight. Bubble phase: the
+   * track's own handler has run by now. A drag that pans or zooms never gets
+   * here, because d3-zoom swallows the click that would end it.
+   */
+  private _onClick = (e: MouseEvent): void => {
+    if (this._clickAnswered || e.defaultPrevented) return;
+    if (e.target instanceof Element && e.target.closest(CLICK_CLEARS_IN)) {
+      this.clearHighlight();
+    }
+  };
+
+  /**
+   * Escape clears the highlight wherever focus is: a click on a track leaves
+   * it on the tooltip or the page body. An open note takes the key first:
+   * `_onNoteKeydown` inside the viewer, or here with focus elsewhere, as in
+   * Safari, which doesn't focus a button on a click. Focus goes to the note's
+   * button only if nothing else has it.
+   */
+  private _onDocumentKeydown = (e: KeyboardEvent): void => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (this._openNote === null) {
+      this.clearHighlight();
+      return;
+    }
+    const button = this._dismissNote();
+    const focused = document.activeElement;
+    if (!focused || focused === document.body) button?.focus();
+  };
+
   connectedCallback() {
     super.connectedCallback();
+    document.addEventListener('keydown', this._onDocumentKeydown);
     markOnce('protvista:script-start');
     this.registerStructuralComponents();
     warnLostProperties(this, {
@@ -3927,6 +4016,7 @@ class ProtvistaUniprot extends LitElement {
   }
 
   disconnectedCallback() {
+    document.removeEventListener('keydown', this._onDocumentKeydown);
     clearTimeout(this._movedTimer);
     clearTimeout(this._announceTimer);
     clearTimeout(this._noteAnnounceTimer);
@@ -5887,12 +5977,17 @@ class ProtvistaUniprot extends LitElement {
     if (e.key !== 'Escape' || this._openNote === null) return;
     e.preventDefault();
     e.stopPropagation();
+    this._dismissNote()?.focus();
+  };
+
+  /** Close the open note. Returns its button, for the caller to focus. */
+  private _dismissNote(): HTMLElement | null {
     const button =
       this._notePopover?.button ??
       this.querySelector<HTMLElement>(`#${this._openNote}`);
     this._openNote = null;
-    button?.focus();
-  };
+    return button;
+  }
 
   /**
    * Focus moving to anything but the open control closes it, so a popover

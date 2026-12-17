@@ -1155,6 +1155,13 @@ interface ProtvistaRuntimeAPI {
   setTrackData(groupId: string, trackId: string, data: unknown): void;
 
   /**
+   * Clear the click highlight on every track and the 3D structure, as Escape
+   * or a click on empty track space does. Sends a `change` event with
+   * `eventType: 'reset'` and `highlight: null`, unless nothing is highlighted.
+   */
+  clearHighlight(): void;
+
+  /**
    * Configuration input — three ways to mount a viewer config.
    * Precedence (highest first):
    *   1. `viewerConfig` property — pass a parsed ProtvistaViewerConfig object
@@ -1357,10 +1364,10 @@ A tutorial-flavoured walkthrough with a copy-pasteable minimal example lives at 
 
 Attach a `change` listener to the `<protvista-uniprot>` element. Its `detail` carries:
 
-- **`eventType`** — one of `'click'`, `'mouseover'`, `'mouseout'`, `'reset'`, emitted by the underlying Nightingale track (`@nightingale-elements`) and re-exposed on the viewer's `change` event. This vocabulary is load-bearing:
+- **`eventType`** — one of `'click'`, `'mouseover'`, `'mouseout'`, `'reset'`, re-exposed on the viewer's `change` event from the underlying Nightingale track (`@nightingale-elements`), except `'reset'`, which the viewer sends. This vocabulary is load-bearing:
   - `'click'` — the user clicked a feature. Open (or replace) your tooltip.
   - `'mouseover'` / `'mouseout'` — hover enter/leave over a feature. Drive host hover state if you want hover tooltips; ignore otherwise.
-  - `'reset'` — Nightingale emits this when the user scrolls or zooms the view, meaning "stop showing any per-feature tooltip." Treat it as a dismissal.
+  - `'reset'` — the highlight was cleared, by a click on empty track space, Escape or `clearHighlight()`. Carries `highlight: null` and no `feature`, `coords` or `track`. Treat it as a dismissal.
 
   uniprot-website encodes the dismissal set as `hideTooltipEvents = new Set([undefined, 'reset', 'click'])` — a bare event with no `eventType` (`undefined`), a `reset`, and a fresh `click` all dismiss the current overlay (the `click` then re-opens for the newly clicked feature). Everything else is a hover signal.
 - **`feature`** — the full adapter-output item for the interacted datapoint, including any `tooltipContent` the library pre-computed.

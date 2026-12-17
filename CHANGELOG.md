@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added: clear the click highlight
+
+A click on empty space in a track, or Escape, now clears the highlight that a
+click on a feature sets, on every track and on the 3D structure. Before, it
+could only be replaced. The click tooltip closes with it. Escape clears every
+viewer on the page; while an ⓘ note is open it closes the note only. Dragging
+to pan or zoom, and clicks on labels, the navigation or the toolbar, leave the
+highlight alone.
+
+`clearHighlight()` on the element does the same from your own code. Listeners
+get a `change` event with `eventType: 'reset'` and `highlight: null`, so the
+type of `highlight` in `ProtvistaChangeEventDetail` is now `string | null`
+(#391).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
