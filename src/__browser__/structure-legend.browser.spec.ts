@@ -2,7 +2,8 @@
  * The structure panel's AlphaFold legend follows `colorTheme` however it was
  * set (#390), and a model without AlphaMissense annotations (or an AlphaFold
  * complex, whose viewer has no AlphaMissense colouring) shows the confidence
- * colouring without overwriting the requested `colorTheme`.
+ * colouring without overwriting the requested `colorTheme`. The AlphaMissense
+ * swatches are the colours drawn (#422).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -57,6 +58,13 @@ async function mount(attr?: string, row: object = AF_MONOMER): Promise<El> {
 const legend = (el: El) =>
   el.querySelector('.protvista-uniprot-structure__meta strong')?.textContent;
 
+/** Each legend entry's text and the colour of its swatch. */
+const legendEntries = (el: El) =>
+  [...el.querySelectorAll('.no-bullet li')].map((li) => [
+    li.textContent?.trim(),
+    getComputedStyle(li.querySelector('.af-legend')!).backgroundColor,
+  ]);
+
 const checkedValue = (el: El) =>
   (el.querySelector('input[type="radio"]:checked') as HTMLInputElement | null)
     ?.value;
@@ -97,6 +105,18 @@ describe('structure legend follows colorTheme', () => {
     );
     await el.updateComplete;
     expect(legend(el)).toBe('Model Confidence:');
+  });
+});
+
+describe('AlphaMissense legend entries', () => {
+  it('gives each class its limits and the colour the model draws at its centre', async () => {
+    const el = await mount('alphamissense');
+    // What nightingale-structure's ramp gives for 0.782, 0.452 and 0.17.
+    expect(legendEntries(el)).toEqual([
+      ['Likely pathogenic (score > 0.564)', 'rgb(223, 132, 104)'],
+      ['Uncertain (0.564 >= score >= 0.34)', 'rgb(226, 226, 226)'],
+      ['Likely benign (score < 0.34)', 'rgb(103, 166, 202)'],
+    ]);
   });
 });
 

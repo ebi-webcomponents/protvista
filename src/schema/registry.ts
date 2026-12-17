@@ -56,6 +56,7 @@
  */
 
 import { BUILTIN_ADAPTERS } from './adapters/index.js';
+import { ALPHAFOLD_RAMP, ALPHAMISSENSE_RAMP } from './score-scales.js';
 import type {
   SemanticKindDefinition,
   AdapterFunction,
@@ -244,21 +245,10 @@ const BUILTIN_SEMANTIC_KINDS: readonly BuiltinSemanticKindEntry[] = [
 // `alphafold-confidence` / `alphamissense-pathogenicity` /
 // `alphamissense-heatmap` semantic kinds. Custom
 // themes may be added at runtime via `registerTheme()`.
+// The stops live in `score-scales.ts`, which the tracks and the structure
+// panel's legend draw from too.
 // Colour-blind and contrast results: docs/accessibility-audit.md.
 // ─────────────────────────────────────────────────────────────
-
-const ALPHAFOLD_RAMP: readonly ColorStop[] = [
-  { value: 0, color: '#ff7d45', label: 'Very low' },
-  { value: 50, color: '#ffdb13', label: 'Low' },
-  { value: 70, color: '#65cbf3', label: 'Confident' },
-  { value: 90, color: '#0053d6', label: 'Very high' },
-];
-
-const ALPHAMISSENSE_RAMP: readonly ColorStop[] = [
-  { value: 0, color: '#3457b9', label: 'Benign' },
-  { value: 0.5, color: '#d7d7d7', label: 'Ambiguous' },
-  { value: 1, color: '#ca1615', label: 'Pathogenic' },
-];
 
 const BUILTIN_THEMES: ReadonlyArray<readonly [string, readonly ColorStop[]]> = [
   ['alphafold-ramp', ALPHAFOLD_RAMP],
