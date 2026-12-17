@@ -3,6 +3,12 @@
   "upload_type": "software",
   "description": "<p>ProtVista is a web component for visualising protein sequence annotations, variants and structures, built on the Nightingale components. From version 5 it is configuration-driven: a declarative YAML or JSON configuration chooses the tracks and loads data from UniProt or from the embedder's own CSV, TSV, BED or JSON files.</p><p>Documentation and interactive playground: https://ebi-webcomponents.github.io/protvista/</p>",
   "creators": [
+    { "name": "Rice, Daniel", "orcid": "0000-0002-2972-0365" },
+    { "name": "Kandasaamy, Swaathi", "orcid": "0000-0002-7160-3242" },
+    { "name": "Watkins, Xavier", "orcid": "0000-0001-9327-5887" },
+    { "name": "Luciani, Aurélien", "orcid": "0000-0003-3175-8394" },
+    { "name": "Kim, Minjoon", "orcid": "0000-0003-3167-8538" },
+    { "name": "Martin, Maria J.", "orcid": "0000-0001-5454-2815" },
     { "name": "UniProt Consortium" }
   ],
   "license": "MIT",

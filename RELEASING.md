@@ -36,25 +36,34 @@ The Outputs Management Plan gives every major release (5.0.0, 6.0.0, …) a
 Zenodo DOI and a Software Heritage archive. Minor and patch releases do not
 routinely get DOIs.
 
+Deposits are made by hand, so leave Zenodo's GitHub integration off: it would
+mint a DOI for every release, minor ones included. All major releases are
+versions of one Zenodo record, so that a single concept DOI covers them.
+
 Before tagging a major release:
 
-1. Review the authors in `CITATION.cff` and the creators and contributors in
-   `.zenodo.json`, and keep the two in step. Name people only with their
-   consent, and add ORCID iDs where people have them. Credit anyone who has not
-   consented collectively, through the GitHub contributors page.
+1. Review the authors in `CITATION.cff` and the creators in `.zenodo.json`, and
+   keep the two in step. Tell people before naming them, and add ORCID iDs
+   where people have them. Credit everyone else collectively, through the
+   GitHub contributors page.
 2. Check the tags: every version published to npm has a matching git tag on
    GitHub.
-3. Turn on the Zenodo GitHub integration for `ebi-webcomponents/protvista`
-   (Zenodo → GitHub → toggle the repository).
 
 After publishing the GitHub release:
 
-4. Check the Zenodo record, then turn the integration off again so that minor
-   releases do not mint DOIs.
-5. Add the concept DOI to `CITATION.cff` (`identifiers`) and a DOI badge to the
-   README.
-6. Request a Software Heritage save of `https://github.com/ebi-webcomponents/protvista`
-   at <https://archive.softwareheritage.org/save/>.
+3. Download the source archive of the release's tag from GitHub.
+4. On Zenodo, open the existing ProtVista record and choose **New version**.
+   Only the first deposit, 5.0.0, starts a new record. Upload the archive, and
+   fill in the form from `.zenodo.json`, with the release's version number and
+   date. Copy `notes` in full: it is the funding acknowledgement.
+5. Have someone else check the draft before you publish it. A published record
+   can't be freely deleted, and its files can't be freely changed.
+6. After the first deposit, add the concept DOI (the one for all versions) to
+   `CITATION.cff` (`identifiers`) and to the README. It stays the same for
+   later releases.
+7. Request a Software Heritage save of `https://github.com/ebi-webcomponents/protvista`
+   at <https://archive.softwareheritage.org/save/>, and check that it has the
+   release's tag.
 
 ## Cutting a release
 

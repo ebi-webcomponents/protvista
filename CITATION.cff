@@ -7,6 +7,24 @@ repository-code: https://github.com/ebi-webcomponents/protvista
 url: https://ebi-webcomponents.github.io/protvista/
 license: MIT
 authors:
+  - family-names: Rice
+    given-names: Daniel
+    orcid: https://orcid.org/0000-0002-2972-0365
+  - family-names: Kandasaamy
+    given-names: Swaathi
+    orcid: https://orcid.org/0000-0002-7160-3242
+  - family-names: Watkins
+    given-names: Xavier
+    orcid: https://orcid.org/0000-0001-9327-5887
+  - family-names: Luciani
+    given-names: Aurélien
+    orcid: https://orcid.org/0000-0003-3175-8394
+  - family-names: Kim
+    given-names: Minjoon
+    orcid: https://orcid.org/0000-0003-3167-8538
+  - family-names: Martin
+    given-names: Maria J.
+    orcid: https://orcid.org/0000-0001-5454-2815
   - name: UniProt Consortium
 preferred-citation:
   type: article
