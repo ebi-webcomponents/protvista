@@ -2,7 +2,7 @@ import type { AlphaFoldPayload } from '@nightingale-elements/nightingale-structu
 
 import type { AdapterFunction } from '../types.js';
 
-// from color scale B:0,H:0.1132,V:0.2264,L:0.3395,A:0.4527,l:0.5895,h:0.7264,p:0.8632,P:1
+// from color scale B:0,C:0.1132,V:0.2264,S:0.3395,A:0.4527,l:0.5895,h:0.7264,R:0.8632,P:1
 const certainlyBenign = 0;
 const benign = 0.1132;
 const veryLikelyBenign = 0.2264;
@@ -16,14 +16,19 @@ const certainlyPathogenic = 1;
 export const rowSplitter = /\s*\n\s*/;
 export const cellSplitter = /^(.)(\d+)(.),(.+),(\w+)$/;
 
+// Each `code` is a letter of the `alphamissense-ramp` theme's `scale`
+// (src/renderer/render-helpers.ts). nightingale-colored-sequence upper-cases
+// those letters, so no two codes may differ only in case. `H`, `L` and `p` did
+// (from `h`, `l` and `P`) and drew three ranges in another range's colour
+// (#420). They are retired rather than given a new meaning.
 const pathogenicityCategories = [
-  { min: certainlyBenign, max: benign, code: 'H' },
+  { min: certainlyBenign, max: benign, code: 'C' },
   { min: benign, max: veryLikelyBenign, code: 'V' },
-  { min: veryLikelyBenign, max: likelyBenign, code: 'L' },
+  { min: veryLikelyBenign, max: likelyBenign, code: 'S' },
   { min: likelyBenign, max: ambiguous, code: 'A' },
   { min: ambiguous, max: likelyAmbiguous, code: 'l' },
   { min: likelyAmbiguous, max: likelyPathogenic, code: 'h' },
-  { min: likelyPathogenic, max: pathogenic, code: 'p' },
+  { min: likelyPathogenic, max: pathogenic, code: 'R' },
   { min: pathogenic, max: certainlyPathogenic, code: 'P' },
 ];
 

@@ -29,7 +29,6 @@ This page lists only limitations that have been verified in the code or by a tes
 - **Variants.** Each variant is a dot whose colour gives its class: red pathogenic, green benign, blue predicted, teal uncertain. Every dot is the same circle. With red–green colour blindness, pathogenic and benign dots differ only in lightness, so it is hard to tell which is which. Benign, predicted and uncertain dots have less than 3:1 contrast with the white background.
 - **AlphaFold confidence.** Three of the four colours (orange, yellow, light blue) have less than 3:1 contrast with white.
 - **AlphaMissense.** The light middle of the scale (ambiguous scores) is close to white, and a residue with no score is drawn as white, so the two are hard to tell apart.
-- **AlphaMissense average track.** Three of its eight score ranges are drawn in the wrong colour: the most benign residues (average score below 0.1132) appear in the light salmon used for likely-pathogenic scores, residues from 0.2264 to 0.3395 appear light peach, and 0.7264–0.8632 appears in the darkest red. The heatmap and the 3D model are not affected.
 - **The AlphaMissense legend** in the structure panel uses darker colours than the 3D model shows.
 - **Collapsed groups.** A collapsed group draws all its feature types in one track, and some default colours are almost the same: for example metal binding and DNA binding in Sites, and motif and zinc finger in Domains for people with protanopia. As drawn, 14 of the 45 default feature colours have less than 3:1 contrast with white.
 - **InterPro domains** get their colour from a hash of the entry, so two domains on one protein can look alike; nearly half the possible colours have less than 3:1 contrast with white.
@@ -64,7 +63,7 @@ This page lists only limitations that have been verified in the code or by a tes
 
 - **Read a variant's class without colour:** in the variants filter, untick every class but one; only that class stays on the track. The tooltip also names the clinical significance.
 - **Avoid the 3D view's letter keys:** move the pointer off the 3D view before typing.
-- **Read AlphaFold and AlphaMissense values:** click a residue; the tooltip gives the pLDDT or pathogenicity score as a number. For AlphaMissense, prefer the heatmap or the score to the average track's colour.
+- **Read AlphaFold and AlphaMissense values:** click a residue; the tooltip gives the pLDDT or pathogenicity score as a number.
 - **Tell feature types apart:** expand the group. Each type then has its own track with a text label.
 - **Simulate colour-vision deficiency** in Chrome or Edge under DevTools › Rendering › "Emulate vision deficiencies" to see what your readers see.
 - **Change the colours** of your own tracks with `rendering.color` or a custom colour scale; see [Theme the viewer](/protvista/theming) and [Escape hatches](/protvista/escape-hatches).

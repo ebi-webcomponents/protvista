@@ -22,8 +22,21 @@ describe('alphamissense-average-csv adapter', () => {
   it('averages each position into one pathogenicity code', async () => {
     stubCSV(['M1A,0.05,LBen', 'M1C,0.15,LBen', 'A2V,0.5,Amb', 'K3R,0.9,LPath']);
     expect(await alphamissensePathogenicityAdapter(prediction, protein)).toBe(
-      'HlP'
+      'ClP'
     );
+  });
+
+  it('writes one code per score range, distinct in upper case', async () => {
+    // nightingale-colored-sequence looks letters up in upper case, so two
+    // codes that differ only in case would draw in one colour (#420).
+    const averages = [0.05, 0.15, 0.3, 0.4, 0.5, 0.6, 0.8, 0.9];
+    stubCSV(averages.map((score, i) => `A${i + 1}V,${score},Amb`));
+    const codes = (await alphamissensePathogenicityAdapter(
+      prediction,
+      protein
+    )) as string;
+    expect(codes).toBe('CVSAlhRP');
+    expect(new Set(codes.toUpperCase()).size).toBe(averages.length);
   });
 
   it('skips a malformed row instead of throwing', async () => {
@@ -35,7 +48,7 @@ describe('alphamissense-average-csv adapter', () => {
       'K3R,0.9,LPath',
     ]);
     expect(await alphamissensePathogenicityAdapter(prediction, protein)).toBe(
-      'HlP'
+      'ClP'
     );
   });
 
@@ -49,14 +62,14 @@ describe('alphamissense-average-csv adapter', () => {
       'K3R,0.9,LPath',
     ]);
     expect(await alphamissensePathogenicityAdapter(prediction, protein)).toBe(
-      'HlP'
+      'ClP'
     );
   });
 
   it('skips a position-0 row', async () => {
     stubCSV(['M0A,0.5,Amb', 'M1A,0.05,LBen', 'K3R,0.9,LPath']);
     expect(await alphamissensePathogenicityAdapter(prediction, protein)).toBe(
-      'H-P'
+      'C-P'
     );
   });
 
@@ -70,7 +83,7 @@ describe('alphamissense-average-csv adapter', () => {
   it('fills a position missing from the CSV, so the output is as long as the highest position', async () => {
     stubCSV(['M1A,0.05,LBen', 'K3R,0.9,LPath']);
     const out = await alphamissensePathogenicityAdapter(prediction, protein);
-    expect(out).toBe('H-P');
+    expect(out).toBe('C-P');
     expect((out as string).length).toBe(3);
   });
 

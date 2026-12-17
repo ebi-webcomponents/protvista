@@ -85,7 +85,7 @@ class TestNightingaleLookup(unittest.TestCase):
 
 
 class TestColouredSequenceFindings(unittest.TestCase):
-    """The logic behind the AlphaMissense "drawn in the wrong colour" finding."""
+    """The check that each AlphaMissense bucket is drawn in its own colour (#420)."""
 
     STOPS = [(0.0, "#000000"), (1.0, "#ffffff")]
 
@@ -197,7 +197,7 @@ class TestSources(unittest.TestCase):
         self.assertEqual(len(pa.registry_theme("ALPHAMISSENSE_RAMP")), 3)
 
     def test_alphamissense_buckets(self):
-        self.assertEqual([c for c, _, _ in pa.am_buckets()], list("HVLAlhpP"))
+        self.assertEqual([c for c, _, _ in pa.am_buckets()], list("CVSAlhRP"))
 
     def test_structure_legend(self):
         self.assertEqual(len(pa.structure_legend()), 7)
@@ -234,10 +234,10 @@ class TestHeadlineFindings(unittest.TestCase):
         results()
         self.assertEqual(_RESULTS[0], 0)
 
-    def test_alphamissense_codes_drawn_wrong(self):
+    def test_alphamissense_codes_drawn_in_their_own_colours(self):
         seq = results()["alphamissense_coloured_sequence"]
-        self.assertEqual(seq["wrong"], ["H", "L", "p"])
-        self.assertEqual([c[:2] for c in seq["clashes"]], [["H", "h"], ["L", "l"]])
+        self.assertEqual(seq["wrong"], [])
+        self.assertEqual(seq["clashes"], [])
         self.assertEqual(seq["no_score"], "transparent")
 
     def test_alphafold_sources_agree(self):

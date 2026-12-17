@@ -131,12 +131,12 @@ const FILTER_TYPES_USED = [
  *    - AlphaFold confidence: `{H, M, L, D}` — the four pLDDT bands of the
  *      `alphafold-ramp` scale (`H:90,M:70,L:50,D:0`), confirmed against a
  *      real `-confidence.json` payload.
- *    - AlphaMissense pathogenicity: `{H, V, L, A, l, h, p, P}` — the
+ *    - AlphaMissense pathogenicity: `{C, V, S, A, l, h, R, P}` — the
  *      `alphamissense-ramp` scale codes.
  *  Distinct strings keep the two colored-sequence groups visually
  *  distinguishable in the snapshot. */
 const ALPHAFOLD_CONFIDENCE_FIXTURE = 'HHMLD';
-const ALPHAMISSENSE_AVERAGE_FIXTURE = 'HHhpP';
+const ALPHAMISSENSE_AVERAGE_FIXTURE = 'CChRP';
 
 /** `nightingale-sequence-heatmap` fixture, matching
  *  `alphamissense-heatmap-adapter.ts` real output shape and the

@@ -332,7 +332,7 @@ def am_buckets() -> list[tuple[str, float, float]]:
 
 
 def nightingale_scale_lookup(scale: str) -> dict[str, float]:
-    """How nightingale-colored-sequence 5.11 reads `scale`: keys are upper-cased
+    """How nightingale-colored-sequence 5.12 reads `scale`: keys are upper-cased
     on parse (a later key overwrites an earlier one), and each residue character
     is upper-cased on lookup. Confirmed in Chromium by
     src/__browser__/score-colours.browser.spec.ts."""
@@ -818,7 +818,7 @@ def audit() -> tuple[dict, list[str]]:
             for c1, c2, col in clashes] + [""]
     md += ["A residue with no score (transparent) against the lightest drawn colours, ΔE00 normal / protan / deutan / tritan:", ""]
     vs_white = {}
-    for code in ("A", "L"):
+    for code in ("A", "S"):
         col = drawn_codes[code]["drawn"]
         vs_white[code] = [round(de(WHITE, col, v), 1) for v in VISIONS]
         md.append(f"- white vs `{code}` drawn `{col}`: " + " / ".join(f"{x:.1f}" for x in vs_white[code]))
@@ -1063,17 +1063,9 @@ def doc_claims(r: dict) -> list[tuple]:
         c.append(_line(A, S_AM, f"| `{code}` |",
                        [f"`{x['intended']}`", f"`{x['drawn']}`", f"{contrast(x['drawn']):.2f}:1"] + (["(wrong)"] if wrong else []),
                        [] if wrong else ["(wrong)"]))
-    n_codes = len(S["codes"])
-    c.append(_line(A, SUMMARY, "**A colour defect found by the audit.**",
-                   [f"{word(len(S['wrong']))} of its {word(n_codes)} score buckets"]))
-    bounds = []
-    for code in S["wrong"]:
-        lo, hi = S["codes"][code]["bucket"]
-        bounds += [f"{hi:g}"] + ([f"{lo:g}"] if lo > 0 else [])
-    c.append(_line(P, None, "**AlphaMissense average track.**",
-                   [f"{word(len(S['wrong'])).capitalize()} of its {word(n_codes)} score ranges"] + bounds))
-    for c1, c2, _ in S["clashes"]:
-        c.append(_line(A, S_AM, "drawn in the same colour as", [f"`{c1}`", f"`{c2}`"]))
+    c.append(_line(A, S_AM, f"Each of the {word(len(S['codes']))} score buckets is drawn in its own colour"))
+    c.append(_fact("AlphaMissense: no score bucket is drawn in another bucket's colour "
+                   f"(failed: {', '.join(S['wrong']) or 'none'})", not S["wrong"] and not S["clashes"]))
     c.append(_fact("AlphaMissense: a residue with no score draws nothing (transparent)", S["no_score"] == "transparent"))
     amb = S["no_score_vs"]["A"]
     c.append(_fact("AlphaMissense: 'no score' against the ambiguous colour is the same under every simulation",
