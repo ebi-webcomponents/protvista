@@ -1,6 +1,7 @@
 import type { AlphaFoldPayload } from '@nightingale-elements/nightingale-structure';
 
 import type { AdapterFunction } from '../types.js';
+import { noteResidueScores } from './residue-scores.js';
 
 type AlphafoldConfidencePayload = {
   residueNumber: Array<number>;
@@ -55,7 +56,14 @@ export const alphafoldConfidenceAdapter: AdapterFunction = async (
       return;
     }
     const confidenceData = await loadConfidence(confidenceUrl);
-    return confidenceData?.confidenceCategory.join('');
+    const categories = confidenceData?.confidenceCategory.join('');
+    if (categories && Array.isArray(confidenceData.confidenceScore)) {
+      noteResidueScores(data, categories, {
+        kind: 'alphafold-confidence',
+        values: confidenceData.confidenceScore,
+      });
+    }
+    return categories;
   } else if (alphaFoldSequenceMatch.length > 1) {
     console.warn(
       `Found more than one matches (${alphaFoldSequenceMatch.length}) for AlphaFold confidence adapter against protein sequence: ${protein.sequence}`

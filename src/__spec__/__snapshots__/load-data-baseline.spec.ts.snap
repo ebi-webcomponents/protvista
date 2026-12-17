@@ -47,19 +47,19 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
     "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": [
       {
         "score": 0.12,
-        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.12</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>A</p>",
+        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.12 (Likely benign)</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>A</p>",
         "xValue": 1,
         "yValue": "A",
       },
       {
         "score": 0.87,
-        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.87</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>C</p>",
+        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.87 (Likely pathogenic)</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>C</p>",
         "xValue": 1,
         "yValue": "C",
       },
       {
         "score": 0.45,
-        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.45</p><h5>X Value</h5><p>2</p><h5>Y Value</h5><p>D</p>",
+        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.45 (Uncertain)</p><h5>X Value</h5><p>2</p><h5>Y Value</h5><p>D</p>",
         "xValue": 2,
         "yValue": "D",
       },
@@ -2998,6 +2998,7 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
       "url": "https://www.ebi.ac.uk/proteins/api/variation/P05067",
     },
   },
+  "residueScores": {},
   "skipWarnings": [],
   "tooltipFieldMisses": [],
   "trackCoordinates": {},

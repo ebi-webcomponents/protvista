@@ -21,9 +21,10 @@
  * a template).
  *
  * Graph tracks (`variant-counts`, `rna-editing-counts`, `alphafold-confidence`,
- * `alphamissense-pathogenicity`, `alphamissense-heatmap`) never had per-item
- * tooltips and have no entry here — the resolver returns `''` for
- * unregistered kinds.
+ * `alphamissense-pathogenicity`, `alphamissense-heatmap`) have no per-item
+ * data to template and no entry here. The element builds their tooltips when
+ * one is clicked (`_fillLinegraphClick`, `_fillScoreClick`), and the heatmap
+ * shows its own.
  */
 import type { TooltipDefaultsRegistry } from './types.js';
 

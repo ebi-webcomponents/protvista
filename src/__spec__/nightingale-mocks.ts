@@ -54,7 +54,7 @@ vi.mock('@nightingale-elements/nightingale-linegraph-track', () => ({
 // The heatmap takes its cells through `setHeatmapData` and its colours
 // through `heatmapInstance.setColor`, not `.data`. The stub records both, so
 // a spec can read what each heatmap was handed (`heatmapCalls`) and the
-// colour function it was given (`colorFn`).
+// colour and tooltip functions it was given (`colorFn`, `tooltipFn`).
 vi.mock('@nightingale-elements/nightingale-sequence-heatmap', () => ({
   default: class extends HTMLElement {
     heatmapCalls: Array<{
@@ -63,10 +63,14 @@ vi.mock('@nightingale-elements/nightingale-sequence-heatmap', () => ({
       data: unknown[];
     }> = [];
     colorFn?: (d: { score: number }) => string;
+    tooltipFn?: (d: unknown) => string;
     updateComplete = Promise.resolve(true);
     heatmapInstance = {
       setColor: (fn: (d: { score: number }) => string) => {
         this.colorFn = fn;
+      },
+      setTooltip: (fn: (d: unknown) => string) => {
+        this.tooltipFn = fn;
       },
     };
     setHeatmapData(xDomain: number[], yDomain: string[], data: unknown[]) {

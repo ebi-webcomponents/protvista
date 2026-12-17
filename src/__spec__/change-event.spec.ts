@@ -8,7 +8,9 @@
  *   - one spelling of the event type (`nightingale-linegraph-track` sends a
  *     lowercase `eventtype`);
  *   - a feature and coordinates for a line-graph click, so the built-in
- *     popover opens.
+ *     popover opens;
+ *   - the score and a tooltip for a click on an AlphaFold or AlphaMissense
+ *     coloured sequence.
  *
  * Mounted over the real `connectedCallback → _init()` lifecycle with a
  * stubbed `fetch`. The Nightingale tracks are plain `HTMLElement` stubs
@@ -386,6 +388,184 @@ describe('line-graph click', () => {
       highlight: '99:99',
     });
     expect(detail.feature).toBeUndefined();
+  });
+});
+
+describe('score click on a coloured sequence', () => {
+  const SEQUENCE = 'MSEQENCE';
+  const FILES = 'https://alphafold.example';
+  const PREDICTION = 'https://example.org/prediction.json';
+  const ENTRY = 'https://example.org/entry.json';
+  const SCORES: ProtvistaViewerConfig = {
+    rows: [
+      {
+        id: 'AF',
+        tracks: [
+          {
+            id: 'conf',
+            kind: 'alphafold-confidence',
+            data: { url: [PREDICTION, ENTRY] },
+          },
+        ],
+      },
+      {
+        id: 'AM',
+        tracks: [
+          {
+            id: 'average',
+            kind: 'alphamissense-pathogenicity',
+            data: { url: [PREDICTION, ENTRY] },
+          },
+        ],
+      },
+    ],
+  };
+
+  type Scored = El & { _loadData(only?: Set<string>): Promise<void> };
+  let csv = '';
+
+  async function mountScores(
+    config = SCORES,
+    adapters?: El['adapters']
+  ): Promise<Scored> {
+    const rows = ['M1A,0.05,LBen', 'S2A,0.564,LPath', 'Q4A,0.9,LPath'];
+    csv = ['header', ...rows].join('\n');
+    const el = document.createElement('protvista-uniprot') as unknown as Scored;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('.csv')) return new Response(csv);
+        if (url.endsWith('-confidence_v6.json')) {
+          return Response.json({
+            confidenceScore: [30, 60, 80, 90],
+            confidenceCategory: ['D', 'L', 'M', 'H'],
+          });
+        }
+        if (url === PREDICTION) {
+          return Response.json([
+            {
+              sequence: SEQUENCE,
+              cifUrl: `${FILES}/AF-P05067-F1-model_v6.cif`,
+              amAnnotationsUrl: `${FILES}/am.csv`,
+            },
+          ]);
+        }
+        return Response.json({
+          sequence: { sequence: SEQUENCE },
+          // Nothing else says the entry has data to show.
+          features: [{ type: 'DOMAIN', start: 1, end: 5 }],
+        });
+      })
+    );
+    el.accession = 'P05067';
+    el.noPersistLayout = true;
+    if (adapters) el.adapters = adapters;
+    el.viewerConfig = config;
+    document.body.append(el);
+    appended.push(el);
+    await vi.waitFor(() => {
+      for (const key of ['AF', 'AM']) {
+        expect(trackEl(el, key)).not.toBeNull();
+        expect(el.data[key]).toBeTypeOf('string');
+      }
+    });
+    return el;
+  }
+
+  /** What nightingale-colored-sequence sends for a click on a residue. */
+  const residueClick = (el: El, key: string, position: number) => ({
+    eventType: 'click',
+    feature: {
+      start: position,
+      end: position,
+      aa: (el.data[key] as string)[position - 1],
+      value: 0,
+      color: '#000',
+    },
+    coords: [10, 20],
+  });
+
+  it('adds the AlphaFold score, and names its band in a tooltip', async () => {
+    const el = await mountScores();
+    const sent = residueClick(el, 'AF', 4);
+
+    const detail = fire(trackEl(el, 'AF'), { ...sent });
+
+    expect(detail.feature).toEqual({
+      ...sent.feature,
+      score: 90,
+      tooltipContent:
+        '<h5>Position</h5><p>4</p><h5>pLDDT</h5><p>90 (Very high)</p>',
+    });
+    // The component's own datum is left as it was.
+    expect(sent.feature).not.toHaveProperty('score');
+    const popover = el.querySelector('.protvista-tooltip') as HTMLElement;
+    expect(popover.hidden).toBe(false);
+    expect(popover.textContent).toContain('90 (Very high)');
+  });
+
+  it('adds the AlphaMissense average and class, collapsed and expanded', async () => {
+    const el = await mountScores();
+    const expected = {
+      score: 0.564,
+      tooltipContent:
+        '<h5>Position</h5><p>2</p>' +
+        '<h5>Pathogenicity score</h5><p>0.564 (Uncertain)</p>',
+    };
+    expect(
+      fire(trackEl(el, 'AM'), residueClick(el, 'AM', 2)).feature
+    ).toMatchObject(expected);
+
+    el.openGroups = ['AM'];
+    await vi.waitFor(() =>
+      expect(trackEl(el, 'AM-average')).not.toBeNull()
+    );
+    expect(
+      fire(trackEl(el, 'AM-average'), residueClick(el, 'AM', 2)).feature
+    ).toMatchObject(expected);
+  });
+
+  it('adds nothing for a residue with no score, or for a hover', async () => {
+    const el = await mountScores();
+    const noScore = residueClick(el, 'AM', 3);
+    expect(noScore.feature.aa).toBe('-');
+    expect(fire(trackEl(el, 'AM'), noScore).feature).toBe(noScore.feature);
+
+    const hover = { ...residueClick(el, 'AM', 2), eventType: 'mouseover' };
+    expect(fire(trackEl(el, 'AM'), hover).feature).toBe(hover.feature);
+  });
+
+  it("adds nothing to a host adapter's string, whose scores are unknown", async () => {
+    const own = {
+      id: 'own',
+      kind: 'alphafold-confidence',
+      data: { url: PREDICTION, adapter: 'own-confidence' },
+    } as const;
+    const el = await mountScores(
+      { rows: [own, ...SCORES.rows!] },
+      { 'own-confidence': () => 'HMLD' }
+    );
+    const click = residueClick(el, 'own-own', 1);
+    expect(fire(trackEl(el, 'own-own'), click).feature).toBe(click.feature);
+  });
+
+  it('uses the new scores after a reload, and none for a residue that lost its own', async () => {
+    const el = await mountScores();
+    const score = () =>
+      fire(trackEl(el, 'AM'), residueClick(el, 'AM', 1)).feature?.score;
+    expect(score()).toBe(0.05);
+
+    csv = 'header\nM1A,0.2,LBen';
+    await el._loadData(new Set(['AM-average']));
+    expect(score()).toBe(0.2);
+    // The track that was not reloaded keeps its own.
+    expect(
+      fire(trackEl(el, 'AF'), residueClick(el, 'AF', 1)).feature?.score
+    ).toBe(30);
+
+    csv = 'header\nS2A,0.2,LBen';
+    await el._loadData(new Set(['AM-average']));
+    expect(score()).toBeUndefined();
   });
 });
 

@@ -59,6 +59,24 @@ three. The labels are the legend's names: "Likely benign", "Uncertain" and
 stops share a label, so if you build a legend from this theme, group the stops
 by label. What the tracks draw does not change (#422).
 
+### Added: AlphaFold and AlphaMissense tooltips name the class
+
+Clicking a residue on the AlphaFold confidence or AlphaMissense average track
+now opens a tooltip with the score and its class, such as "95 (Very high)" or
+"0.988 (Likely pathogenic)". Before, these tracks opened no tooltip. Zoom in
+until each residue is drawn on its own to click one. The AlphaMissense heatmap's
+tooltip names the class too.
+
+The class names and limits are the structure panel legend's. Its AlphaFold text
+left out scores of exactly 50, 70 and 90. It now says that each band includes
+its lower limit, as on the confidence track and in AlphaFold's own categories.
+The 3D model is the exception: its viewer, which is not changed here, draws a
+score of exactly 50, 70 or 90 in the colour of the band below.
+
+If your page shows its own tooltip from the `change` event, a click on one of
+these two tracks now carries `score` and `tooltipContent` in `detail.feature`
+(#421).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

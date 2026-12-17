@@ -26,6 +26,7 @@ import { injectStyleOnce, installTokenDefaults } from './styles/inject.js';
 import { warnLostProperties } from './lost-properties.js';
 import { mergeVariables, substituteTemplate } from './schema/variables.js';
 import {
+  ALPHAFOLD_RAMP,
   ALPHAMISSENSE_CLASSES,
   type AlphaMissenseClass,
 } from './schema/score-scales.js';
@@ -367,24 +368,29 @@ const process3DBeaconsData = (
 // Those are data encodings, not themable UI, so they live as fixed values in
 // classed rules (see `cssStyle`) rather than `--protvista-*` tokens. Classing
 // them (instead of inline `style=`) keeps the template CSP-clean.
+// A band holds its lower limit: a pLDDT of exactly 90 is "Very high", as on the
+// track, in the tooltip and in AlphaFold's own categories. The 3D model is the
+// exception (see `alphaFoldBand`).
+const [AF_VERY_LOW, AF_LOW, AF_CONFIDENT, AF_VERY_HIGH] = ALPHAFOLD_RAMP;
+
 const AFMetaInfo = html`
   <strong>Model Confidence:</strong>
   <ul class="no-bullet">
     <li>
       <span class="af-legend af-legend--very-high"></span>
-      Very high (pLDDT > 90)
+      ${AF_VERY_HIGH.label} (pLDDT >= ${AF_VERY_HIGH.value})
     </li>
     <li>
       <span class="af-legend af-legend--confident"></span>
-      Confident (90 > pLDDT > 70)
+      ${AF_CONFIDENT.label} (${AF_VERY_HIGH.value} > pLDDT >= ${AF_CONFIDENT.value})
     </li>
     <li>
       <span class="af-legend af-legend--low"></span>
-      Low (70 > pLDDT > 50)
+      ${AF_LOW.label} (${AF_CONFIDENT.value} > pLDDT >= ${AF_LOW.value})
     </li>
     <li>
       <span class="af-legend af-legend--very-low"></span>
-      Very low (pLDDT < 50)
+      ${AF_VERY_LOW.label} (pLDDT < ${AF_LOW.value})
     </li>
   </ul>
   <p class="small">

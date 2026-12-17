@@ -40,6 +40,7 @@ type HeatmapStub = HTMLElement & {
     data: unknown[];
   }>;
   colorFn?: (d: { score: number }) => string;
+  tooltipFn?: (d: unknown) => string;
 };
 
 type El = HTMLElement & {
@@ -309,6 +310,75 @@ describe('heatmap colours come from the track colorScale', () => {
     await vi.waitFor(() => expect(hm.colorFn).toBeDefined());
     expect(hm.colorFn!({ score: 0.75 })).toBe('rgb(229, 147, 116)');
     expect(hm.colorFn!({ score: 0.9 })).toBe('rgb(201, 75, 66)');
+  });
+});
+
+describe('an AlphaMissense heatmap names the class in its tooltip', () => {
+  const standalone = async (track: ProtvistaViewerConfig['rows'][number]) => {
+    const config = normalize({ rows: [track] });
+    const row = config.rows[0];
+    const key = `${row.id}-${row.tracks[0].id}`;
+    const el = await mount(config, { [key]: cells(['A'], 0.5) }, []);
+    await Promise.resolve();
+    return heatmap(el, key);
+  };
+  const text = (html: string) =>
+    new DOMParser()
+      .parseFromString(html, 'text/html')
+      .body.textContent?.replace(/\s+/g, ' ')
+      .trim();
+
+  it('gives the score with its class', async () => {
+    const hm = await standalone(heatmapTrack('hm'));
+    const tooltip = (score: number) =>
+      text(hm.tooltipFn!({ xValue: 3, yValue: 'W', score }));
+    expect(tooltip(0.12)).toBe(
+      'You are at x,y: 3,W score: 0.120 (Likely benign)'
+    );
+    expect(tooltip(0.564)).toContain('score: 0.564 (Uncertain)');
+    expect(tooltip(0.5643)).toContain('score: 0.5643 (Likely pathogenic)');
+  });
+
+  it.each([
+    ['null', null],
+    ['missing', undefined],
+    ['an empty string', ''],
+    ['NaN', NaN],
+  ])('names no class for a cell whose score is %s', async (_, score) => {
+    const hm = await standalone(heatmapTrack('hm'));
+    expect(text(hm.tooltipFn!({ xValue: 3, yValue: 'W', score }))).toBe(
+      'You are at x,y: 3,W score: none'
+    );
+  });
+
+  it('reads a score given as a string, as the colours do', async () => {
+    const hm = await standalone(heatmapTrack('hm'));
+    const cell = { xValue: 3, yValue: 'W', score: '0.3399' };
+    expect(text(hm.tooltipFn!(cell))).toContain(
+      'score: 0.3399 (Likely benign)'
+    );
+  });
+
+  it("escapes a cell's text, which the component inserts as HTML", async () => {
+    const hm = await standalone(heatmapTrack('hm'));
+    const html = hm.tooltipFn!({
+      xValue: 1,
+      yValue: '<img src=x onerror=alert(1)>',
+      score: 0.1,
+    });
+    expect(html).not.toContain('<img');
+  });
+
+  it("leaves another kind of heatmap its component's own tooltip", async () => {
+    const hm = await standalone({
+      id: 'hm',
+      kind: 'features',
+      component: 'nightingale-sequence-heatmap',
+      data: 'https://example.org/am.json',
+      rendering: { colorScale: { theme: 'alphamissense-ramp' } },
+    });
+    expect(hm.colorFn).toBeDefined();
+    expect(hm.tooltipFn).toBeUndefined();
   });
 });
 

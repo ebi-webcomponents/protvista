@@ -710,7 +710,7 @@ def palette_section(title: str, pal: dict[str, str], alpha: float | None, notes:
 
 AM_CLASSES = [(name.lower(), lo, hi) for name, lo, hi in alphamissense_classes()]
 
-AF_NAMES = {"D": "very low (D, < 50)", "L": "low (L, 50–70)", "M": "confident (M, 70–90)", "H": "very high (H, > 90)"}
+AF_NAMES = {"D": "very low (D, < 50)", "L": "low (L, 50–70)", "M": "confident (M, 70–90)", "H": "very high (H, ≥ 90)"}
 
 
 def am_class(lo: float, hi: float) -> str:

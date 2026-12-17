@@ -37,9 +37,15 @@ import {
   installClickTooltip,
   type TooltipController,
 } from './tooltips/popover.js';
-import { formatTooltipFieldMiss, renderLabel } from './tooltips/resolve.js';
+import {
+  formatTooltipFieldMiss,
+  renderLabel,
+  resolveTooltip,
+} from './tooltips/resolve.js';
 import { escapeHtml } from './utils/security.js';
 import { getFeatureSource, type FeatureSource } from './feature-source.js';
+import type { ResidueScores } from './schema/adapters/residue-scores.js';
+import { withScoreClass } from './schema/score-scales.js';
 import { warnLostProperties } from './lost-properties.js';
 import type {
   ProtvistaChangeEvent,
@@ -457,6 +463,28 @@ const CLICK_CLEARS_IN = [
   ),
 ].join(',');
 
+/**
+ * An AlphaMissense heatmap cell's tooltip: `nightingale-sequence-heatmap`'s
+ * own, with the class named beside the score. Inserted as HTML, and the cells
+ * can be a host's (`setTrackData()`), so their text is escaped and a score may
+ * be missing or a numeric string. `parseFloat`, because `Number` reads `null`
+ * and `''` as 0, which would name a class for a cell with no score.
+ */
+const pathogenicityTooltip = (cell: {
+  xValue: number;
+  yValue?: string;
+  score?: number | string | null;
+}): string => {
+  const value = parseFloat(String(cell.score));
+  const score = Number.isFinite(value)
+    ? withScoreClass('alphamissense-heatmap', value, value.toFixed(3))
+    : 'none';
+  return `
+    <b>You are at</b> <br />
+    x,y: <b>${escapeHtml(cell.xValue)},${escapeHtml(cell.yValue)}</b><br />
+    score: <b>${escapeHtml(score)}</b>`;
+};
+
 /** Monotonic per-page counter giving each element a unique id nonce. */
 let protvistaInstanceSeq = 0;
 
@@ -825,6 +853,12 @@ class ProtvistaUniprot extends LitElement {
    * the data came from. A full load replaces it; a targeted one merges in.
    */
   private _trackUrls: Record<string, string[]> = {};
+
+  /**
+   * The scores behind the letters of each coloured-sequence track, keyed like
+   * `data`, which holds the letters (see `_fillScoreClick`).
+   */
+  private _residueScores: Record<string, ResidueScores> = {};
 
   /** Group ids whose *every* track failed (drives badge wording). */
   private _groupErrors: Set<string> = new Set();
@@ -1825,7 +1859,7 @@ class ProtvistaUniprot extends LitElement {
    * groups it touched. See `_mergeLoadResult`.
    */
   private _mergeTrackData(
-    { data, trackCoordinates }: LoadResult,
+    { data, trackCoordinates, residueScores }: LoadResult,
     config: NormalizedConfig,
     protein: string,
     only: Set<string> | undefined
@@ -1859,7 +1893,9 @@ class ProtvistaUniprot extends LitElement {
       );
     for (const key of reloadedKeys) {
       if (!(key in data)) delete merged[key];
+      delete this._residueScores[key];
     }
+    Object.assign(this._residueScores, residueScores);
 
     // Queue this batch's authored tracks for the sequence-bounds check,
     // replacing any unchecked entry a reloaded track left behind.
@@ -2402,7 +2438,8 @@ class ProtvistaUniprot extends LitElement {
    * own data. The colours come from the track's resolved `colorScale` — the
    * `alphamissense-heatmap` kind's `alphamissense-ramp` preset unless the
    * config says otherwise — and a heatmap with no `colorScale` keeps the
-   * component's own colouring.
+   * component's own colouring. An `alphamissense-heatmap`'s tooltip names the
+   * class beside the score.
    *
    * No payload is nothing to draw, and not this track's failure to report: a
    * failed fetch is reported where it happened. A payload that is not an array
@@ -2449,11 +2486,15 @@ class ProtvistaUniprot extends LitElement {
     const colorFor = colorScaleToColorFn(track.rendering.colorScale, (name) =>
       this.registry.getTheme(name)
     );
-    if (!colorFor) return;
     heatmap.updateComplete.then(() => {
       // `undefined` for a cell with no score, as the d3 scale this replaced
       // returned.
-      heatmap.heatmapInstance?.setColor((d) => colorFor(d.score) as string);
+      if (colorFor) {
+        heatmap.heatmapInstance?.setColor((d) => colorFor(d.score) as string);
+      }
+      if (track.kind === 'alphamissense-heatmap') {
+        heatmap.heatmapInstance?.setTooltip(pathogenicityTooltip);
+      }
     });
   }
 
@@ -3801,6 +3842,8 @@ class ProtvistaUniprot extends LitElement {
    *   - notes that a track answered the click under way (see `_onClick`);
    *   - fills in a line-graph click, which Nightingale sends without a
    *     feature (see `_fillLinegraphClick`);
+   *   - adds the score to a click on a coloured sequence, whose feature has
+   *     only a letter (see `_fillScoreClick`);
    *   - sets `detail.track` — which row/track the event came from, with the
    *     normalised kind, plus the clicked feature's own source track for a
    *     collapsed group's aggregate. A graph aggregate's points are built
@@ -3833,6 +3876,16 @@ class ProtvistaUniprot extends LitElement {
       origin.element.localName === 'nightingale-linegraph-track'
     ) {
       this._fillLinegraphClick(detail, origin.key);
+    }
+    if (
+      detail.eventType === 'click' &&
+      origin.element.localName === 'nightingale-colored-sequence'
+    ) {
+      // A collapsed group draws one track's letters, named by `source`.
+      const trackId = origin.track.trackId ?? origin.source?.trackId;
+      if (trackId) {
+        this._fillScoreClick(detail, origin.track.rowId, trackId);
+      }
     }
     const source = getFeatureSource(detail.feature) ?? origin.source;
     detail.track = {
@@ -3944,6 +3997,33 @@ class ProtvistaUniprot extends LitElement {
     if (detail.coords == null && pointer && 'pageX' in pointer) {
       detail.coords = [pointer.pageX, pointer.pageY];
     }
+  }
+
+  /**
+   * `nightingale-colored-sequence` sends a clicked residue as its letter, the
+   * colour and the position, with no score. Where the track's adapter noted
+   * the scores, add this residue's, and a `tooltipContent` giving it with the
+   * class it falls in, so the popover says what the colour shows.
+   */
+  private _fillScoreClick(
+    detail: ProtvistaChangeEventDetail,
+    rowId: string,
+    trackId: string
+  ): void {
+    const scores = this._residueScores[trackKey(rowId, trackId)];
+    const { start, end, tooltipContent } = detail.feature ?? {};
+    const score = scores?.values[Number(start) - 1];
+    if (typeof score !== 'number' || tooltipContent) return;
+    // A copy: the original is the component's own datum.
+    detail.feature = {
+      ...detail.feature,
+      score,
+      tooltipContent: resolveTooltip({ start, end, score }, undefined, {
+        accession: this.accession ?? '',
+        trackId,
+        kind: scores.kind,
+      }),
+    };
   }
 
   // ── Clearing the highlight ──────────────────────────────────

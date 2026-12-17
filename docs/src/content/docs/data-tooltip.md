@@ -102,7 +102,7 @@ The names to check against are the record's own: the fields a provider adapter o
 - A variation file's records carry `start` and `end` (not `position`), plus `variant` and `consequenceType`, and `wildType`, `description` and `consequence` when they have a value; its other columns are dropped.
 - For a dotted path such as `variant.wildType`, a record where `variant` is `null` counts as having it, so it does not warn. In the `fields` form that row just drops out. A template (`{% $variant.wildType %}`) currently fails the whole track on such a record, so guard it with `{% if $variant %}` or use the `fields` form.
 - `$ctx.accession`, `$ctx.trackId` and `$ctx.kind`, and any key you supply under the template's `variables:`, are checked against those values rather than the records.
-- Only a `dataTooltip` you write is checked, and only one you write falls back to the default (below). A track using its kind's built-in default, or the automatic tooltip, never warns, and neither do line-graph, coloured-sequence and heatmap tracks, which have no per-feature tooltip for `dataTooltip` to template (see [Line graphs](#line-graphs)).
+- Only a `dataTooltip` you write is checked, and only one you write falls back to the default (below). A track using its kind's built-in default, or the automatic tooltip, never warns, and neither do line-graph, coloured-sequence and heatmap tracks, which have no per-feature tooltip for `dataTooltip` to template (see [Line graphs](#line-graphs) and [Score tracks](#score-tracks)).
 
 ### A record with none of the fields
 
@@ -150,5 +150,23 @@ For every track in the default config, no `dataTooltip` is set. Each semantic `k
 ## Line graphs
 
 A line graph has no per-feature datapoint to template, so `dataTooltip` does not apply to it. Clicking a line graph opens a fixed tooltip instead: the clicked position, then each series' value there.
+
+## Score tracks
+
+`dataTooltip` does not apply to the AlphaFold confidence and AlphaMissense tracks either. Clicking a residue on `alphafold-confidence` or `alphamissense-pathogenicity`, or on its collapsed group, opens a fixed tooltip: the position, then the score with the name of its class. The track draws single residues only when each is at least 8 pixels wide, so zoom in first. The `alphamissense-heatmap` shows its own tooltip, also with the class.
+
+| Track | Class | Score |
+|---|---|---|
+| AlphaFold (pLDDT) | Very low | below 50 |
+| | Low | from 50 to below 70 |
+| | Confident | from 70 to below 90 |
+| | Very high | 90 and above |
+| AlphaMissense | Likely benign | below 0.34 |
+| | Uncertain | from 0.34 to 0.564, both included |
+| | Likely pathogenic | above 0.564 |
+
+The structure panel's legends use the same names and limits. The 3D model differs at the AlphaFold limits: its viewer draws a score of exactly 50, 70 or 90 in the colour of the band below, so a residue that scores exactly 90 is "Very high" in the tooltip and on the track, but has the "Confident" colour on the model.
+
+If you replace the built-in adapter of one of the two per-residue tracks with your own, the viewer does not know the scores and opens no tooltip.
 
 _Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)._

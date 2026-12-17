@@ -8,6 +8,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import { alphafoldConfidenceAdapter } from '../alphafold-confidence-adapter.js';
+import { residueScoresOf } from '../residue-scores.js';
 
 const SEQUENCE = 'MLPGLALLLL';
 
@@ -64,6 +65,29 @@ describe('alphafoldConfidenceAdapter', () => {
 
     expect(result).toBe('HMLD');
     expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
+  it('notes the score behind each category for the tooltip', async () => {
+    stubFetch(okJson(CONFIDENCE));
+    const payload = [prediction()];
+
+    const result = await alphafoldConfidenceAdapter(payload, PROTEIN);
+
+    expect(residueScoresOf(payload, result)).toEqual({
+      kind: 'alphafold-confidence',
+      values: CONFIDENCE.confidenceScore,
+    });
+    expect(residueScoresOf([prediction()], result)).toBeUndefined();
+  });
+
+  it('still returns the categories when the file has no scores', async () => {
+    stubFetch(okJson({ confidenceCategory: ['H', 'M'] }));
+    const payload = [prediction()];
+
+    const result = await alphafoldConfidenceAdapter(payload, PROTEIN);
+
+    expect(result).toBe('HM');
+    expect(residueScoresOf(payload, result)).toBeUndefined();
   });
 
   it('derives the confidence URL by swapping -model for -confidence and .cif for .json', async () => {

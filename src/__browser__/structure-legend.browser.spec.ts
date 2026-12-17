@@ -108,6 +108,18 @@ describe('structure legend follows colorTheme', () => {
   });
 });
 
+describe('AlphaFold legend entries', () => {
+  it('gives each band its limits, the lower one included', async () => {
+    const el = await mount();
+    expect(legendEntries(el)).toEqual([
+      ['Very high (pLDDT >= 90)', 'rgb(0, 83, 214)'],
+      ['Confident (90 > pLDDT >= 70)', 'rgb(101, 203, 243)'],
+      ['Low (70 > pLDDT >= 50)', 'rgb(255, 219, 19)'],
+      ['Very low (pLDDT < 50)', 'rgb(255, 125, 69)'],
+    ]);
+  });
+});
+
 describe('AlphaMissense legend entries', () => {
   it('gives each class its limits and the colour the model draws at its centre', async () => {
     const el = await mount('alphamissense');
