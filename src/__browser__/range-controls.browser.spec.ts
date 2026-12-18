@@ -418,6 +418,45 @@ describe('the zoom and pan buttons', () => {
     }
   });
 
+  // With #430: the click that closes a note is the button's too.
+  it('close an open note with a click, and still act', async () => {
+    const viewer = await mountViewer({
+      ...sequenceConfig(N),
+      rows: [
+        ...sequenceConfig(N).rows,
+        // An undefined variable is never fetched: an ⓘ note in the top bar.
+        { id: 'x', kind: 'features', data: 'https://example.org/{nope}/x.csv' },
+      ],
+    });
+    el(viewer, 'nightingale-manager').dispatchEvent(
+      new CustomEvent('change', {
+        detail: { highlight: '30:40', eventType: 'click' },
+        bubbles: true,
+      })
+    );
+    const note = await vi.waitFor(() => {
+      const found = viewer.querySelector<HTMLElement>(`.${CSS_PREFIX}-note`);
+      if (!found) throw new Error('no note yet');
+      return found;
+    });
+    for (const [name, expected] of [
+      ['in', [151, 450]],
+      ['right', [301, 600]],
+      ['reset', [1, 600]],
+    ] as const) {
+      await userEvent.click(note);
+      await viewer.updateComplete;
+      expect(note.getAttribute('aria-expanded'), name).toBe('true');
+      await userEvent.click(button(viewer, name));
+      await settle(viewer);
+      expect(note.getAttribute('aria-expanded'), name).toBe('false');
+      expect(shown(viewer), name).toEqual(expected);
+      expect(el(viewer, 'nightingale-sequence').getAttribute('highlight')).toBe(
+        '30:40'
+      );
+    }
+  });
+
   it('say the new range once, after the last of several presses', async () => {
     const viewer = await mountViewer(sequenceConfig(N));
     const said = recordSpeech(viewer);

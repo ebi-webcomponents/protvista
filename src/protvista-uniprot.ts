@@ -512,6 +512,16 @@ const pathogenicityTooltip = (cell: {
     score: <b>${escapeHtml(score)}</b>`;
 };
 
+/**
+ * How far a mouse or pen may move between press and release and still click,
+ * for closing a note. About what Windows allows before a press becomes a drag.
+ */
+const CLICK_SLOP_PX = 5;
+
+/** What a click can activate, wherever on it the mouse went down and up. */
+const CONTROLS =
+  'a[href], button, input, select, textarea, label, summary, [role="button"]';
+
 /** Monotonic per-page counter giving each element a unique id nonce. */
 let protvistaInstanceSeq = 0;
 
@@ -6311,6 +6321,8 @@ class ProtvistaUniprot extends LitElement {
     // A label may be inside something clickable; the note is not a toggle
     // for anything but itself.
     e.stopPropagation();
+    // A press left over from the last time a note was open is not about this.
+    this._notePress = undefined;
     this._openNote = this._openNote === id ? null : id;
   }
 
@@ -6335,31 +6347,111 @@ class ProtvistaUniprot extends LitElement {
     return button;
   }
 
+  /** Whether `target` is the open note's button or popover, or inside them. */
+  private _inOpenNote(target: EventTarget | null | undefined): boolean {
+    const open = this._notePopover;
+    return (
+      !!open &&
+      target instanceof Node &&
+      (open.button.contains(target) || open.popover.contains(target))
+    );
+  }
+
   /**
    * Focus moving to anything but the open control closes it, so a popover
    * never covers the control focus lands on next. The popover itself takes
    * focus (`tabindex="-1"`, or `0` when it scrolls), so a press on its text
    * keeps it open and keeps Escape within reach. Focus that goes nowhere
-   * (the window losing focus) leaves it open; a press outside is
-   * `_onNoteOutside`'s.
+   * (the window losing focus) leaves it open, and so does focus moved by the
+   * mouse going down, which is not a click yet: `_onNoteClick` decides.
+   *
+   * Both `focusout` here and `focusin` on the document, because a press
+   * released elsewhere leaves the note open with focus anywhere on the page.
    */
-  private _onNoteFocusOut = (e: FocusEvent): void => {
-    const open = this._notePopover;
-    const next = e.relatedTarget as Node | null;
-    if (!open || !next) return;
-    if (open.button.contains(next) || open.popover.contains(next)) return;
+  private _onNoteFocusMove = (e: FocusEvent): void => {
+    const next = e.type === 'focusin' ? e.composedPath()[0] : e.relatedTarget;
+    if (!next || this._mouseMovesFocus || this._inOpenNote(next)) return;
     this._openNote = null;
   };
 
-  /** A press anywhere but the open control closes it (focus stays put). */
-  private _onNoteOutside = (e: Event): void => {
-    const open = this._notePopover;
-    if (!open) return;
-    const target = e.target as Node | null;
-    if (
-      target &&
-      (open.button.contains(target) || open.popover.contains(target))
-    ) {
+  /**
+   * Set while the mouse is going down. The browser moves focus right after
+   * the event's listeners, in the same task, so a timer is the first thing to
+   * run after it. `mousedown`, not `pointerdown`: a tap sends it, and moves
+   * focus, only after the finger is up.
+   */
+  private _mouseMovesFocus = false;
+
+  private _onNoteMouseDown = (): void => {
+    this._mouseMovesFocus = true;
+    setTimeout(() => {
+      this._mouseMovesFocus = false;
+    });
+  };
+
+  /**
+   * The last press, for `_onNoteClick`: where it began, and whether it began
+   * or ended in the open control.
+   */
+  private _notePress?: {
+    x: number;
+    y: number;
+    touch: boolean;
+    inside: boolean;
+  };
+
+  private _onNotePress = (e: PointerEvent): void => {
+    if (e.button !== 0) return;
+    this._notePress = {
+      x: e.clientX,
+      y: e.clientY,
+      touch: e.pointerType === 'touch',
+      inside: this._inOpenNote(e.composedPath()[0]),
+    };
+  };
+
+  private _onNoteRelease = (e: PointerEvent): void => {
+    if (this._notePress && this._inOpenNote(e.composedPath()[0])) {
+      this._notePress.inside = true;
+    }
+  };
+
+  /** The press became a scroll or a text drag: no click will follow. */
+  private _onNotePressCancel = (): void => {
+    this._notePress = undefined;
+  };
+
+  /**
+   * A click anywhere but the open control closes it (focus stays put). Not
+   * the press, so a press can be taken back by releasing it elsewhere
+   * (WCAG 2.5.2).
+   *
+   * The browser also sends a click when a press is released on another
+   * element: to the closest thing around both. So a mouse or pen that moved
+   * between press and release counts only if a control was clicked, that is,
+   * pressed and released on it; and a press that began or ended in the open
+   * control (selecting the popover's text, say) never counts. Nor does that
+   * one click anything else of ours: a ⚠ badge and its popover sit in their
+   * group's label, which would toggle. A finger that moves scrolls, and sends
+   * no click.
+   *
+   * A click with no count (`detail` 0) came from the keyboard, a script or
+   * assistive technology, so the last press says nothing about it.
+   */
+  private _onNoteClick = (e: MouseEvent): void => {
+    const press = e.detail === 0 ? undefined : this._notePress;
+    this._notePress = undefined;
+    const target = e.composedPath()[0];
+    if (this._inOpenNote(target)) return;
+    if (press?.inside) {
+      if (target instanceof Node && this.contains(target)) e.stopPropagation();
+      return;
+    }
+    const moved =
+      press &&
+      !press.touch &&
+      Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP_PX;
+    if (moved && !(target instanceof Element && target.closest(CONTROLS))) {
       return;
     }
     this._openNote = null;
@@ -6422,21 +6514,33 @@ class ProtvistaUniprot extends LitElement {
       popover,
       cleanup: autoUpdate(button, popover, place),
     };
-    document.addEventListener('pointerdown', this._onNoteOutside, true);
+    document.addEventListener('pointerdown', this._onNotePress, true);
+    document.addEventListener('pointerup', this._onNoteRelease, true);
+    document.addEventListener('pointercancel', this._onNotePressCancel, true);
+    document.addEventListener('mousedown', this._onNoteMouseDown, true);
+    // On the window, ahead of d3-zoom: it stops the click there if the mouse
+    // moved at all on a track, even by the pixel a hand moves while clicking.
+    window.addEventListener('click', this._onNoteClick, true);
     this.addEventListener('keydown', this._onNoteKeydown);
-    this.addEventListener('focusout', this._onNoteFocusOut);
+    this.addEventListener('focusout', this._onNoteFocusMove);
+    document.addEventListener('focusin', this._onNoteFocusMove);
   }
 
   /**
-   * Stop following the open popover, and stop listening for the presses,
+   * Stop following the open popover, and stop listening for the clicks,
    * keys and focus moves that close it.
    */
   private _closeNotePopover(): void {
     this._notePopover?.cleanup();
     this._notePopover = undefined;
-    document.removeEventListener('pointerdown', this._onNoteOutside, true);
+    document.removeEventListener('pointerdown', this._onNotePress, true);
+    document.removeEventListener('pointerup', this._onNoteRelease, true);
+    document.removeEventListener('pointercancel', this._onNotePressCancel, true);
+    document.removeEventListener('mousedown', this._onNoteMouseDown, true);
+    window.removeEventListener('click', this._onNoteClick, true);
     this.removeEventListener('keydown', this._onNoteKeydown);
-    this.removeEventListener('focusout', this._onNoteFocusOut);
+    this.removeEventListener('focusout', this._onNoteFocusMove);
+    document.removeEventListener('focusin', this._onNoteFocusMove);
   }
 
   /**

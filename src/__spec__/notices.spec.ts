@@ -1142,18 +1142,21 @@ describe('the popover', () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it('closes on a press outside it, and not on one inside', async () => {
+  // A press alone, and one released elsewhere, need a real pointer:
+  // `a11y-viewer-keyboard.browser.spec.ts`.
+  it('closes on a click outside it, and not on one inside', async () => {
     quiet();
     const { el, events } = mountEl(everything());
     await ready(el, events);
     const button = topNote(el)!;
     await open(el, button);
-    popoverOf(button).dispatchEvent(
-      new Event('pointerdown', { bubbles: true })
-    );
+    popoverOf(button).click();
     await el.updateComplete;
     expect(popoverOf(button).hidden).toBe(false);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await el.updateComplete;
+    expect(popoverOf(button).hidden).toBe(false);
+    document.body.click();
     await el.updateComplete;
     expect(popoverOf(button).hidden).toBe(true);
   });

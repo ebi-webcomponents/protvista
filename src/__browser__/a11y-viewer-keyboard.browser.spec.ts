@@ -19,8 +19,8 @@
  * `fetch` stub answers, one URL that answers 500 (a ⚠ badge and Retry) and
  * one with an undefined variable, which is never fetched (an ⓘ note).
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
+import { cdp, page, userEvent } from 'vitest/browser';
 
 // `vi.unmock` cannot lift a setup file's mock in browser mode, so each mock
 // is replaced by the real module (as in `variants-colour.browser.spec.ts`).
@@ -506,7 +506,7 @@ describe('viewer: focus visible and not obscured (2.4.7, 2.4.11)', () => {
 
     // A note opens over the controls below its button. While it is open,
     // its button (which has focus) shows; Tab on from it closes it (focus
-    // leaving the note closes it, `_onNoteFocusOut`), so the next stop is
+    // leaving the note closes it, `_onNoteFocusMove`), so the next stop is
     // never drawn under it. The note's own placement over other controls
     // is not what is measured here: it can never be over the focused one.
     const note = q(`.${P}-nav-track-label .${P}-note`);
@@ -636,21 +636,299 @@ describe('viewer: pointer cancellation (2.5.2)', () => {
     await vi.waitFor(() => expect(tooltip.hidden).toBe(false));
   });
 
-  // Issue #430. An open ⓘ/⚠ popover closes on the *down* event of a
-  // press anywhere else (`_onNoteOutside`, a capture `pointerdown` listener),
-  // so pressing outside and moving off before releasing still closes it.
-  // When it closes on `click` instead, flip the last expectation.
-  it('an open note closes on the press itself, not on release (#430)', async () => {
+  /** Open the top bar's note with a real click. */
+  async function openNote() {
     const note = q(`.${P}-nav-track-label .${P}-note`);
-    await userEvent.click(note);
+    await userEvent.click(byTestId(note));
     await settle();
-    const popover = viewer.querySelector<HTMLElement>(`#${note.id}-pop`)!;
+    const popover = q(`#${note.id}-pop`);
     expect(popover.hidden).toBe(false);
-    const customize = q(`.${P}-customize-toggle`);
-    await userEvent.dragAndDrop(byTestId(customize), byTestId(after));
+    return { note, popover };
+  }
+
+  /** Every click the page is sent, wherever d3-zoom may stop it later. */
+  function clickTargets() {
+    const targets: EventTarget[] = [];
+    const seen = (e: Event) => void targets.push(e.target!);
+    window.addEventListener('click', seen, true);
+    onTestFinished(() => window.removeEventListener('click', seen, true));
+    return targets;
+  }
+
+  /** Press `from` at one point, move, and release on `to` at another. */
+  async function drag(
+    from: Element,
+    to: Element,
+    sourcePosition?: { x: number; y: number },
+    targetPosition?: { x: number; y: number }
+  ) {
+    await userEvent.dragAndDrop(byTestId(from), byTestId(to), {
+      ...(sourcePosition && { sourcePosition }),
+      ...(targetPosition && { targetPosition }),
+    });
     await settle();
+  }
+
+  /** Open the failing group's ⚠ badge popover with a real click. */
+  async function openBadge() {
+    const label = q(`.${P}-group-label[data-group-toggle="broken"]`);
+    const badge = label.querySelector<HTMLElement>(`.${P}-error-badge`)!;
+    await userEvent.click(byTestId(badge));
+    await settle();
+    const popover = q(`#${badge.id}-pop`);
+    expect(popover.hidden).toBe(false);
+    return { label, popover };
+  }
+
+  /** Pen and touch input, which `userEvent` lacks, over DevTools. */
+  function send(method: string, params: object) {
+    // See `accessibilityTree` for the cast.
+    const session = cdp() as unknown as {
+      send(method: string, params?: object): Promise<unknown>;
+    };
+    return session.send(method, params);
+  }
+
+  /** Where `el` is for DevTools, which counts from the page around the test's frame. */
+  function pointOn(el: Element, dx = 0) {
+    const frame = window.frameElement!.getBoundingClientRect();
+    const scale = frame.width / window.innerWidth;
+    const box = el.getBoundingClientRect();
+    return {
+      x: frame.x + scale * (box.x + box.width / 2 + dx),
+      y: frame.y + scale * (box.y + box.height / 2),
+    };
+  }
+
+  // Issue #430. Chromium ends such a press in a click on whatever is around
+  // both places, and the press itself moves focus to a button.
+  it('an open note stays open when a press outside it is released elsewhere (#430)', async () => {
+    const { note, popover } = await openNote();
+    const customize = q(`.${P}-customize-toggle`);
+    const clicks = clickTargets();
+
+    await drag(customize, after);
+    expect(clicks, 'the press ended in a click').toEqual([document.body]);
+    expect(document.activeElement, 'the press moved focus').toBe(customize);
     expect(customize.textContent!.trim()).toBe('Customize');
+    expect(popover.hidden, 'from a button in the viewer').toBe(false);
+
+    await drag(after, customize);
+    expect(document.activeElement).toBe(after);
+    expect(popover.hidden, 'from a button outside it').toBe(false);
+
+    // Both ends on the page's own background.
+    const bottom = document.documentElement.getBoundingClientRect().height - 1;
+    await drag(document.documentElement, document.documentElement, { x: 2, y: 2 }, { x: 2, y: bottom });
+    expect(popover.hidden, 'on empty space').toBe(false);
+
+    await drag(customize, popover.firstElementChild!);
+    expect(popover.hidden, 'released on the note').toBe(false);
+
+    // A right-click sends no click: it opens the browser's menu.
+    await userEvent.click(byTestId(after), { button: 'right' });
+    await settle();
+    expect(popover.hidden, 'after a right-click').toBe(false);
+    expect(note.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('an open note closes on a click outside it, on a control or on nothing', async () => {
+    for (const target of [after, document.documentElement, q('nightingale-navigation')]) {
+      const { note, popover } = await openNote();
+      await userEvent.click(byTestId(target), { position: { x: 3, y: 3 } });
+      await settle();
+      expect(popover.hidden, describeEl(target)).toBe(true);
+      expect(note.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement, 'focus is not pulled back').not.toBe(note);
+    }
+    // Pressed at one end of a wide control and released at the other: it was
+    // clicked, so it toggles, and the note closes.
+    const { popover } = await openNote();
+    const group = q(`.${P}-group-label[data-group-toggle="lab"]`);
+    const { width, height } = group.getBoundingClientRect();
+    await drag(group, group, { x: 8, y: height / 2 }, { x: width - 8, y: height / 2 });
+    expect(group.getAttribute('aria-expanded')).toBe('true');
     expect(popover.hidden).toBe(true);
+  });
+
+  it('a press that starts in an open note never closes it, and its button still does', async () => {
+    const { note, popover } = await openNote();
+    const title = popover.firstElementChild!;
+    const clicks = clickTargets();
+    // Selecting its text and running past its edge.
+    await drag(title, after);
+    expect(clicks).toEqual([document.body]);
+    expect(popover.hidden, 'released outside').toBe(false);
+    await drag(note, after);
+    expect(popover.hidden, 'from its button').toBe(false);
+    await userEvent.click(byTestId(title));
+    await settle();
+    expect(popover.hidden, 'a click on its text').toBe(false);
+    await userEvent.click(byTestId(note));
+    await settle();
+    expect(popover.hidden, 'a click on its button').toBe(true);
+  });
+
+  // The ⚠ badge and its popover sit inside the group's label (#417), so this
+  // press ends in a click on the label.
+  it('selecting text in a ⚠ badge popover and releasing on its group label toggles nothing', async () => {
+    const { label, popover } = await openBadge();
+    const clicks = clickTargets();
+    await drag(popover.firstElementChild!, label.querySelector(`.${P}-label-text`)!);
+    expect(clicks).toEqual([label]);
+    expect(label.getAttribute('aria-expanded')).toBe('false');
+    expect(popover.hidden).toBe(false);
+  });
+
+  it('pressing a group label and releasing on its open ⚠ badge or popover toggles nothing', async () => {
+    const { label, popover } = await openBadge();
+    const text = label.querySelector(`.${P}-label-text`)!;
+    const clicks = clickTargets();
+    for (const to of [popover.firstElementChild!, label.querySelector(`.${P}-error-badge`)!]) {
+      await drag(text, to);
+      // Pressing on text that is selected would drag the text instead.
+      getSelection()!.removeAllRanges();
+      expect(label.getAttribute('aria-expanded'), describeEl(to)).toBe('false');
+      expect(popover.hidden, describeEl(to)).toBe(false);
+    }
+    expect(clicks).toEqual([label, label]);
+    // A click on the label still toggles the group, and closes the note.
+    await userEvent.click(byTestId(text));
+    await settle();
+    expect(label.getAttribute('aria-expanded')).toBe('true');
+    expect(popover.hidden).toBe(true);
+  });
+
+  it('a pen press released elsewhere leaves an open note open; a pen tap closes it', async () => {
+    q(`.${P}-group-label[data-group-toggle="lab"]`).click();
+    await settle();
+    const canvas = await domainsTrack();
+    const { popover } = await openNote();
+    const clicks = clickTargets();
+    const pen = async (from: { x: number; y: number }, to = from) => {
+      const at = (type: string, point: { x: number; y: number }, buttons: number) =>
+        send('Input.dispatchMouseEvent', {
+          type, ...point, buttons, button: 'left', clickCount: 1, pointerType: 'pen',
+        });
+      await at('mousePressed', from, 1);
+      await at('mouseMoved', to, 1);
+      await at('mouseReleased', to, 0);
+      await settle();
+    };
+    const types: string[] = [];
+    const seen = (e: PointerEvent) => void types.push(e.pointerType);
+    document.addEventListener('pointerdown', seen, true);
+    onTestFinished(() => document.removeEventListener('pointerdown', seen, true));
+    const customize = q(`.${P}-customize-toggle`);
+
+    await pen(pointOn(customize), pointOn(before));
+    expect(clicks, 'the press ended in a click').toEqual([document.body]);
+    expect(popover.hidden, 'from a button').toBe(false);
+    await pen(pointOn(canvas, 100), pointOn(canvas, -50));
+    expect(clicks, 'and so did the pan').toHaveLength(2);
+    expect(popover.hidden, 'after a pan').toBe(false);
+    await pen(pointOn(before));
+    expect(popover.hidden, 'after a tap').toBe(true);
+    expect(types).toEqual(['pen', 'pen', 'pen']);
+  });
+
+  // A touch that turns into a scroll starts a press and sends no click. The
+  // next click may come without a press of its own: from a script or assistive
+  // technology.
+  it('a press in an open note that never clicks does not swallow a later click', async () => {
+    const customize = q(`.${P}-customize-toggle`);
+    const touch = (type: string, on?: Element) =>
+      send('Input.dispatchTouchEvent', { type, touchPoints: on ? [pointOn(on)] : [] });
+    const presses: string[] = [];
+    const seen = (e: Event) => void presses.push(e.type);
+    for (const type of ['pointerdown', 'pointercancel']) {
+      document.addEventListener(type, seen, true);
+      onTestFinished(() => document.removeEventListener(type, seen, true));
+    }
+    const clickWithCount = () =>
+      customize.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1 })
+      );
+    /** The click reached Customize and closed the note. Then back to the start. */
+    const acted = async (popover: HTMLElement, when: string) => {
+      await settle();
+      expect(customize.textContent!.trim(), when).not.toBe('Customize');
+      expect(popover.hidden, when).toBe(true);
+      customize.click();
+      await settle();
+      expect(customize.textContent!.trim()).toBe('Customize');
+    };
+
+    let { popover } = await openNote();
+    presses.length = 0;
+    await touch('touchStart', popover.firstElementChild!);
+    await touch('touchCancel');
+    expect(presses).toEqual(['pointerdown', 'pointercancel']);
+    clickWithCount();
+    await acted(popover, 'after a cancelled press');
+
+    ({ popover } = await openNote());
+    await touch('touchStart', popover.firstElementChild!);
+    customize.click();
+    await acted(popover, 'a click that no pointer made');
+    await touch('touchCancel');
+
+    ({ popover } = await openNote());
+    await touch('touchStart', popover.firstElementChild!);
+    await userEvent.keyboard('{Escape}');
+    await settle();
+    expect(popover.hidden).toBe(true);
+    const note = q(`.${P}-nav-track-label .${P}-note`);
+    note.click();
+    await settle();
+    expect(popover.hidden).toBe(false);
+    clickWithCount();
+    await acted(popover, 'after the note closed and opened again');
+    await touch('touchCancel');
+  });
+
+  it('keyboard focus moving on still closes a note left open by a press released elsewhere', async () => {
+    const customize = q(`.${P}-customize-toggle`);
+    // Focus is left on a button in the viewer, or on one outside it.
+    for (const [from, to] of [
+      [customize, after],
+      [after, customize],
+    ]) {
+      const { popover } = await openNote();
+      await drag(from, to);
+      expect(document.activeElement).toBe(from);
+      expect(popover.hidden).toBe(false);
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      await settle();
+      expect(document.activeElement).not.toBe(from);
+      expect(popover.hidden, describeEl(from)).toBe(true);
+    }
+    // And so does using the control the press left focus on.
+    const { popover } = await openNote();
+    await drag(customize, after);
+    await userEvent.keyboard('{Enter}');
+    await settle();
+    expect(customize.textContent!.trim()).not.toBe('Customize');
+    expect(popover.hidden).toBe(true);
+  });
+
+  // d3-zoom stops the click that ends a drag on a track, on the window, and
+  // counts any movement at all as a drag.
+  it('a click on a track closes a note even if the hand moves a little; panning does not', async () => {
+    q(`.${P}-group-label[data-group-toggle="lab"]`).click();
+    await settle();
+    const canvas = await domainsTrack();
+    const y = Math.round(canvas.getBoundingClientRect().height / 2);
+    const { popover } = await openNote();
+    const reached = vi.fn();
+    document.addEventListener('click', reached, true);
+    onTestFinished(() => document.removeEventListener('click', reached, true));
+    const svg = canvas.querySelector('svg')!;
+    await drag(svg, svg, { x: 600, y }, { x: 500, y });
+    expect(popover.hidden, 'after a pan').toBe(false);
+    await drag(svg, svg, { x: 600, y }, { x: 602, y });
+    expect(popover.hidden, 'after a click').toBe(true);
+    expect(reached, 'd3-zoom stopped both clicks').not.toHaveBeenCalled();
   });
 });
 
