@@ -1200,17 +1200,25 @@ describe('default-config.yaml — groups that pair a summary with a detail track
   it.each([
     ['VARIATION', 'nightingale-linegraph-track'],
     ['RNA_EDITING', 'nightingale-linegraph-track'],
-    ['ALPHAMISSENSE_PATHOGENICITY', 'nightingale-colored-sequence'],
+    ['PREDICTED', 'nightingale-colored-sequence'],
   ])('%s resolves its collapsed view to %s', async (id, component) => {
     const config = await loadDefault();
     const row = config.rows.find((r) => r.id === id);
     expect(row?.component).toBe(component);
   });
 
-  it('keeps the AlphaMissense group colour ramp', async () => {
+  it('colours the Predicted collapsed view with the AlphaFold ramp, and each track with its own', async () => {
     const config = await loadDefault();
-    const row = config.rows.find((r) => r.id === 'ALPHAMISSENSE_PATHOGENICITY');
-    expect(row?.rendering.colorScale).toEqual({ theme: 'alphamissense-ramp' });
+    const row = config.rows.find((r) => r.id === 'PREDICTED');
+    expect(row?.rendering.colorScale).toEqual({ theme: 'alphafold-ramp' });
+    const ramps = Object.fromEntries(
+      row!.tracks.map((t) => [t.id, t.rendering.colorScale])
+    );
+    expect(ramps).toMatchObject({
+      alphafold_confidence: { theme: 'alphafold-ramp' },
+      alphamissense_pathogenicity: { theme: 'alphamissense-ramp' },
+      alphamissense_pathogenicity_heatmap: { theme: 'alphamissense-ramp' },
+    });
   });
 });
 

@@ -24,12 +24,13 @@ import type {
 // ─────────────────────────────────────────────────────────────
 
 describe('Registry — built-in seeding', () => {
-  it('seeds exactly the 13 documented semantic kinds', () => {
+  it('seeds exactly the 14 documented semantic kinds', () => {
     const r = createRegistry();
     // Keep this list in lockstep with `KnownSemanticKind` in
     // types.ts — that union is the type-level source of truth.
     expect(r.listSemanticKinds()).toEqual([
       'alphafold-confidence',
+      'alphafold-domains',
       'alphamissense-heatmap',
       'alphamissense-pathogenicity',
       'features',

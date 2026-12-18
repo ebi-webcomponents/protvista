@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Added: AlphaFold predicted domains, in a new Predicted group
+
+The default config has a new `alphafold-domains` kind, which draws the domains
+AlphaFold DB predicts for an entry (`https://alphafold.ebi.ac.uk/api/domains/{accession}`)
+through the `alphafold-domains-json` adapter. Each domain gets one colour, and
+a discontinuous domain is drawn as separate segments on one row. The track is
+labelled "TED Domains", and its tooltip shows the CATH classification, the
+segments and the average pLDDT.
+
+### Changed: AlphaFold and AlphaMissense tracks moved into the Predicted group
+
+The `ALPHAFOLD_CONFIDENCE` and `ALPHAMISSENSE_PATHOGENICITY` groups are
+replaced by one `PREDICTED` group, labelled "Predicted", holding AlphaFold
+confidence, AlphaMissense pathogenicity (and its heatmap) and AlphaFold
+domains. Its collapsed view shows AlphaFold confidence. The track ids are
+unchanged, but their keys are now `PREDICTED-<track id>`, so code that reads
+`data['ALPHAFOLD_CONFIDENCE-alphafold_confidence']`, a saved layout or a
+`?layout=` link that names the old groups needs updating.
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

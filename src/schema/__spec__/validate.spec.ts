@@ -692,7 +692,7 @@ describe('validateConfig — kind vs file format', () => {
     expect(issue?.message).toBe(
       "BED files carry feature records (type, start, end); kind 'variants' in " +
         'track X/y draws variation records (position, variant). Use a kind that ' +
-        'draws feature records (type, start, end) (\'features\', ' +
+        "draws feature records (type, start, end) ('alphafold-domains', 'features', " +
         "'interpro-features', 'peptides', 'peptides-ptm', 'structure-coverage'), " +
         'or convert the file.'
     );

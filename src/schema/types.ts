@@ -761,6 +761,8 @@ export type KnownSemanticKind =
   | 'alphamissense-pathogenicity'
   /** AlphaMissense per-position × amino-acid heatmap. */
   | 'alphamissense-heatmap'
+  /** AlphaFold DB (TED) predicted domains; discontinuous domains are drawn in segments. */
+  | 'alphafold-domains'
   /** Generic line graph of author-supplied `{ position, value }` records. Not tied to any UniProt API. */
   | 'linegraph';
 
@@ -824,6 +826,7 @@ export type KnownAdapterName =
   | 'alphafold-prediction-json'
   | 'alphamissense-average-csv'
   | 'alphamissense-full-csv'
+  | 'alphafold-domains-json'
   | 'uniprot-isoforms-json';
 
 /**

@@ -33,6 +33,7 @@ import { rnaEditingGraphAdapter } from './rna-editing-graph-adapter.js';
 import { alphafoldConfidenceAdapter } from './alphafold-confidence-adapter.js';
 import { alphamissensePathogenicityAdapter } from './alphamissense-pathogenicity-adapter.js';
 import { alphamissenseHeatmapAdapter } from './alphamissense-heatmap-adapter.js';
+import { alphafoldDomainsAdapter } from './alphafold-domains-adapter.js';
 import { uniprotIsoformsAdapter } from './uniprot-isoforms-adapter.js';
 
 export const BUILTIN_ADAPTERS: ReadonlyArray<
@@ -55,5 +56,6 @@ export const BUILTIN_ADAPTERS: ReadonlyArray<
   ['alphafold-prediction-json', alphafoldConfidenceAdapter],
   ['alphamissense-average-csv', alphamissensePathogenicityAdapter],
   ['alphamissense-full-csv', alphamissenseHeatmapAdapter],
+  ['alphafold-domains-json', alphafoldDomainsAdapter],
   ['uniprot-isoforms-json', uniprotIsoformsAdapter],
 ];

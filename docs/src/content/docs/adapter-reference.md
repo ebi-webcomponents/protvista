@@ -32,7 +32,7 @@ Three shapes cover every kind that accepts your data. A machine-readable schema 
 
 ### feature records (type, start, end)
 
-Written by: `kind: features`, `kind: interpro-features`, `kind: peptides`, `kind: peptides-ptm`, `kind: structure-coverage`.
+Written by: `kind: alphafold-domains`, `kind: features`, `kind: interpro-features`, `kind: peptides`, `kind: peptides-ptm`, `kind: structure-coverage`.
 
 Readable as: `csv`, `tsv`, `json`, `bed` — by file extension, or with an explicit `format:`.
 
@@ -93,6 +93,7 @@ These back the kinds named for their provider. Their input is a response from an
 | `alphafold-confidence` | `alphafold-prediction-json` | `nightingale-colored-sequence` | 2 (+ fetches a further URL) | AlphaFold prediction list (matched to the protein sequence) plus the UniProt entry. The adapter then fetches the per-residue confidence JSON and returns pLDDT categories. |
 | `alphamissense-pathogenicity` | `alphamissense-average-csv` | `nightingale-colored-sequence` | 2 (+ fetches a further URL) | AlphaFold prediction list (with an AlphaMissense annotations URL) plus the UniProt entry. The adapter fetches the annotations CSV and returns per-position average pathogenicity codes. |
 | `alphamissense-heatmap` | `alphamissense-full-csv` | `nightingale-sequence-heatmap` | 2 (+ fetches a further URL) | Same AlphaMissense annotations as `alphamissense-average-csv`, but returns the full per-mutation `{ xValue, yValue, score }` matrix for the heatmap. |
+| `alphafold-domains` | `alphafold-domains-json` | `nightingale-track-canvas` | 1 | AlphaFold DB domains response — `{ annotations: [{ ted_domain_no, cath_label, plddt, segments: [{ af_start, af_end }] }] }`. Each domain becomes one feature whose segments are fragments of one location, so a discontinuous domain is drawn in pieces. |
 
 ### `uniprot-proteomics-json` output
 
