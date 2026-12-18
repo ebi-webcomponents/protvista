@@ -14,7 +14,7 @@
  *   Click-only is a product decision (no hover flicker on canvas tracks,
  *   no a11y hover-dismiss traps) and regressing it would silently change
  *   the UX, so the invariant gets its own test.
- * - Outside-click and Escape both dismiss.
+ * - Outside-click, Escape and a `reset` (highlight cleared) all dismiss.
  * - Scroll anywhere on the document dismisses (we *don't* reposition —
  *   the click point is a page-coordinate snapshot and a tooltip sliding
  *   across the track during scroll reads as UI noise).
@@ -187,6 +187,20 @@ describe('installClickTooltip', () => {
     const popover = host.querySelector<HTMLElement>('[role="tooltip"]')!;
     expect(popover.hidden).toBe(false);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(popover.hidden).toBe(true);
+  });
+
+  it('dismisses on a reset (the highlight was cleared)', async () => {
+    controller = installClickTooltip(host);
+    fireChange(host, {
+      eventType: 'click',
+      feature: { tooltipContent: '<b>open</b>' },
+      coords: [5, 5],
+    });
+    await Promise.resolve();
+    const popover = host.querySelector<HTMLElement>('[role="tooltip"]')!;
+    expect(popover.hidden).toBe(false);
+    fireChange(host, { eventType: 'reset' });
     expect(popover.hidden).toBe(true);
   });
 
