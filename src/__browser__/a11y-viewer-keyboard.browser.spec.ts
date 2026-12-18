@@ -199,6 +199,13 @@ const described = (stops: Element[]) =>
 const EXPECTED_STOPS = [
   /^button "Customize"$/,
   /^button "Notes about this view \(1\)"$/,
+  // Those that can do nothing at the whole sequence are `aria-disabled`, and
+  // still stops.
+  /^button "Zoom out"$/,
+  /^button "Zoom in"$/,
+  /^button "Pan left"$/,
+  /^button "Pan right"$/,
+  /^button "Reset zoom"$/,
   /^div\[role=button\] "Lab hits"$/,
   /^div\[role=button\] "Partly broken/,
   /^button "Some tracks in this group failed to load"$/,
@@ -578,13 +585,14 @@ describe('viewer: pointer cancellation (2.5.2)', () => {
     expect(failedFetches).toBe(fetches);
   }
 
-  // Five press-drag-release and click rounds, then a retried fetch: slow in
+  // Six press-drag-release and click rounds, then a retried fetch: slow in
   // CI, which runs this under coverage beside the unit suite.
   it('releasing off a control does not activate it; a click does', async () => {
     // Selectors, not elements: a re-render can replace a control.
     const controls = [
       `.${P}-customize-toggle`,
       `.${P}-nav-track-label .${P}-note`,
+      `.${P}-range-control--zoom-in`,
       `.${P}-group-label[data-group-toggle="lab"]`,
       `.${P}-error-badge`,
       'nightingale-filter input[type="checkbox"]',
@@ -598,6 +606,8 @@ describe('viewer: pointer cancellation (2.5.2)', () => {
       // Undo, so the next control starts from the same state.
       if (viewer.querySelector(`[id$="-pop"]:not([hidden])`)) {
         await userEvent.keyboard('{Escape}');
+      } else if (selector.endsWith('zoom-in')) {
+        await userEvent.click(q(`.${P}-range-control--reset`));
       } else {
         await userEvent.click(q(selector));
       }
@@ -649,6 +659,7 @@ describe('viewer: target size (2.5.8)', () => {
     const targets = [
       q(`.${P}-customize-toggle`),
       q(`.${P}-nav-track-label .${P}-note`),
+      ...viewer.querySelectorAll<HTMLElement>(`.${P}-range-control`),
       q(`.${P}-group-label[data-group-toggle="lab"]`),
       q(`.${P}-group-label[data-group-toggle="broken"]`),
       q(`.${P}-error-badge`),
@@ -664,6 +675,9 @@ describe('viewer: target size (2.5.8)', () => {
     // pass only by spacing: their rows are 24 px apart.
     const boxes = sizes.filter((s) => s.what.startsWith('input'));
     expect(boxes.every((s) => !s.big && s.spaced)).toBe(true);
+    // The zoom and pan buttons pass on their own size.
+    const range = sizes.filter((s) => /^button.*"(Zoom|Pan|Reset zoom)/.test(s.what));
+    expect(range.map((s) => s.big)).toEqual([true, true, true, true, true]);
   });
 
   it('in Customize mode, every control is at least 24×24 px or has 24 px of clear space', async () => {
@@ -696,6 +710,8 @@ describe('viewer: reading order in the accessibility tree (1.3.2)', () => {
       /^button "Before the viewer"$/,
       /^button "Customize"$/,
       /^button "Notes about this view \(1\)"$/,
+      /^button "Zoom out"$/,
+      /^button "Reset zoom"$/,
       /^button "Lab hits"$/,
       /^button "Partly broken/,
       /^heading "Filter Consequence"$/,

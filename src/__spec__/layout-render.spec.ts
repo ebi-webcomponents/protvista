@@ -194,11 +194,12 @@ describe('the Customize toggle', () => {
     expect(status(target)!.textContent!.trim()).toBe('Modified view');
   });
 
-  it('puts the status on its own line below Customize', () => {
+  it('puts zoom and pan, then the status, on lines of their own below Customize', () => {
     const target = renderInto(edited());
     const rows = target.querySelectorAll(`.${CSS_PREFIX}-toolbar-row`);
     expect(rows[0].querySelector(`.${CSS_PREFIX}-customize-toggle`)).not.toBeNull();
-    expect(rows[1].querySelector(`.${CSS_PREFIX}-change-status`)).not.toBeNull();
+    expect(rows[1].getAttribute('aria-label')).toBe('Zoom and pan');
+    expect(rows[2].querySelector(`.${CSS_PREFIX}-change-status`)).not.toBeNull();
   });
 
   it('makes "Modified view" a button that says how to see the changes', () => {

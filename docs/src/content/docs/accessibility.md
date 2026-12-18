@@ -10,6 +10,7 @@ This page lists only limitations that have been verified in the code or by a tes
 ## What works today
 
 - **Controls around the tracks** have names and roles, and browser tests operate them from the keyboard: group expand and collapse (an element with the button role and `aria-expanded`), the ⓘ notes, the ⚠ error badges and their Retry button, and every [Customize mode](/protvista/customize-layout) control.
+- **Zooming and panning** have buttons beside the ruler, which work with a keyboard, a click or a tap. They are at least 24 px on each side, and the range they leave on screen is announced. See [Zoom and pan](/protvista/embed#zoom-and-pan).
 - **Focus.** Customize controls, notes and error badges have their own focus ring; the group toggle and Retry show the browser's default one. A browser check of every control found a visible focus indicator on all of them except the variant filter's labels (below). Tab and Shift+Tab never get stuck: they move through and out of the viewer, the playground's code editor and the structure panel's controls and table. The 3D structure view itself has not been checked yet.
 - **Zoom and text spacing.** At 200% zoom, and with WCAG's increased line, letter and word spacing, no text in the controls, labels, ruler or sequence is cut off or overlaps, and every control stays in reach. The exception is the variant track's amino-acid axis (below).
 - **Announcements.** Loading, Customize-mode changes and visitor notes are announced to screen readers. A viewer that cannot load shows an alert and moves focus to it.
@@ -22,7 +23,6 @@ This page lists only limitations that have been verified in the code or by a tes
 
 - **No text alternative.** Features, variants and scores are drawn as pictures (canvas or SVG) by the Nightingale components. A screen reader cannot read what a track shows.
 - **Pointer only.** A feature's details open only when you click or tap it; there is no keyboard path to a feature or its tooltip.
-- **Zooming** needs a drag on the navigation bar at the top, or Ctrl+scroll over a track. There are no zoom buttons.
 
 ### Colour
 

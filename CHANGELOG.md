@@ -77,6 +77,26 @@ If your page shows its own tooltip from the `change` event, a click on one of
 these two tracks now carries `score` and `tooltipContent` in `detail.feature`
 (#421).
 
+### Added: zoom and pan buttons
+
+Five buttons beside the ruler zoom in and out, pan left and right, and show the
+whole sequence again. They work with a keyboard, a click or a tap, where zooming
+used to need a drag or Ctrl+scroll. They are always shown, so the top bar is one
+row taller; exported images leave them out. A press sends the same `change`
+event as a drag, with `display-start` and `display-end`. See
+[Zoom and pan](https://ebi-webcomponents.github.io/protvista/embed#zoom-and-pan)
+(#419).
+
+### Fixed: changing the accession after zooming
+
+After a zoom, a viewer given another accession kept the old range on the ruler,
+and the next hover put the tracks back to it. The new protein now shows whole,
+and listeners get a `change` event with its range.
+
+The same protein now keeps its range when it loads again: when the viewer is
+moved to another place in the page, or given a new config. With an `accession`,
+the tracks used to go back to the whole sequence (#419).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

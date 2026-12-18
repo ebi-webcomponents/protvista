@@ -34,9 +34,10 @@ export const DEFAULT_EXPORT_SCALE = 3;
 const STRUCTURE = 'protvista-uniprot-structure';
 
 /**
- * What a figure should not show: the controls, anything floating over the
- * tracks, and the 3D structure (WebGL, and not part of the track view). Each is
- * replaced by a spacer, so the cells these sit in keep their size and are
+ * What a figure should not show: the controls (the toolbar rows hold Customize,
+ * Download image, zoom and pan), anything floating over the tracks, and the 3D
+ * structure (WebGL, and not part of the track view). Each is replaced by a
+ * spacer, so the cells these sit in keep their size and are
  * simply blank.
  */
 const OMITTED = [

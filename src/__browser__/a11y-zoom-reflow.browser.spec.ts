@@ -301,6 +301,9 @@ describe('reflow at 320 CSS px (1.4.10)', () => {
     // So do the variant filter's headings and class names.
     expect(past).toContain('text "Likely pathogenic or pathogenic"');
     expect(past).toContain('text "Filter Consequence"');
+    // The zoom and pan buttons do not: they wrap inside it.
+    expect(preview()!.querySelectorAll(`.${CSS_PREFIX}-range-control`)).toHaveLength(5);
+    expect(past.filter((what) => /^button "(Zoom|Pan|Reset zoom)/.test(what))).toEqual([]);
     // Where the button runs past the column, the ruler is on top.
     const button = preview()!.querySelector<HTMLElement>(`.${CSS_PREFIX}-customize-toggle`)!;
     const b = button.getBoundingClientRect();

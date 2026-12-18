@@ -134,6 +134,23 @@ This renders a single collapsible group with one track of domain features. Read
 [playground](/protvista/playground/) to
 edit a config live and watch it render.
 
+## Zoom and pan
+
+Five buttons beside the ruler change which part of the sequence is on screen.
+They work with a click, a tap or the keyboard:
+
+- **Zoom in** shows half as many residues, around the middle of the view, down
+  to two. **Zoom out** shows twice as many.
+- **Pan left** and **Pan right** move along the sequence by half a view.
+- **Reset zoom** shows the whole sequence.
+
+A button that can do nothing more is greyed out. To choose an exact range, drag
+the handles on the ruler. Ctrl+scroll over a track zooms too.
+
+When the viewer loads another protein, it shows the whole of it. Moving the
+viewer to another place in the page, or giving it a new config for the same
+protein, keeps the range.
+
 ## Save the view as an image
 
 Add `image-export` to give people a **Download image** button, beside

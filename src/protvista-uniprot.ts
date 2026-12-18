@@ -130,11 +130,23 @@ import { applyLayoutToConfig } from './schema/denormalize.js';
 import { captureViewer, type ExportImageOptions } from './export/capture.js';
 import { IMAGE_FILENAME, downloadBlob } from './export/download.js';
 
+// The range arithmetic of the zoom and pan buttons.
+import {
+  clampRange,
+  nextRange,
+  spentActions,
+  type DisplayRange,
+  type RangeAction,
+} from './display-range.js';
+
 import loaderIcon from './icons/spinner.svg';
 import slidersIcon from './icons/sliders.svg';
 import downloadIcon from './icons/download.svg';
 import notApplicableIcon from './icons/not-applicable.svg';
 import chevronUpIcon from './icons/chevron-up.svg';
+import plusIcon from './icons/plus.svg';
+import minusIcon from './icons/minus.svg';
+import wholeSequenceIcon from './icons/whole-sequence.svg';
 import { inlineSvg } from './icons/inline.js';
 import protvistaStyles from './styles/protvista-styles.js';
 import loaderStyles from './styles/loader-styles.js';
@@ -259,6 +271,21 @@ const LOADING_ANNOUNCEMENT = 'Loading protein data…';
  * point where a quick load would never announce at all.
  */
 const LIVE_REGION_SETTLE_MS = 100;
+
+/**
+ * How long after the last press of a zoom or pan button the new range is
+ * announced, so that several presses in a row are announced once.
+ */
+const RANGE_ANNOUNCE_MS = 500;
+
+/** The zoom and pan buttons, in order. The pan icons are turned in CSS. */
+const RANGE_BUTTONS: { action: RangeAction; name: string; icon: string }[] = [
+  { action: 'zoom-out', name: 'Zoom out', icon: minusIcon },
+  { action: 'zoom-in', name: 'Zoom in', icon: plusIcon },
+  { action: 'pan-left', name: 'Pan left', icon: chevronUpIcon },
+  { action: 'pan-right', name: 'Pan right', icon: chevronUpIcon },
+  { action: 'reset', name: 'Reset zoom', icon: wholeSequenceIcon },
+];
 
 /** What one `loadProtvistaData()` call resolves to. */
 type LoadResult = Awaited<ReturnType<typeof loadProtvistaData>>;
@@ -669,6 +696,11 @@ class ProtvistaUniprot extends LitElement {
   private data: { [key: string]: any };
   private rawData: { [key: string]: any };
   private displayCoordinates: { start?: number; end?: number } = {};
+  /** The zoom and pan buttons the last render drew as unavailable, joined. */
+  private _spentDrawn = '';
+  private _rangeAnnounceTimer?: ReturnType<typeof setTimeout>;
+  /** The range last announced, to tell it from the region's other messages. */
+  private _rangeAnnouncement = '';
   /**
    * Hold off loading (`suspend` attribute). Configure the element — register
    * adapters, set `viewerConfig` — then clear it to load.
@@ -2942,9 +2974,7 @@ class ProtvistaUniprot extends LitElement {
     if (resolved) {
       this._sequencePending = false;
       this._tracksPending = true;
-      this.sequence = resolved.residues;
-      this._sequenceAccession = SEQUENCE_MODE_KEY;
-      this.displayCoordinates = { start: 1, end: resolved.residues.length };
+      this._adoptSequence(resolved.residues, SEQUENCE_MODE_KEY);
       if (this._mountError?.phase === 'sequence') this._mountError = null;
       this._loadData();
       return;
@@ -2982,9 +3012,7 @@ class ProtvistaUniprot extends LitElement {
         this._sequencePending = false;
         const seq = result.entry?.sequence?.sequence;
         if (typeof seq === 'string' && seq.length > 0) {
-          this.sequence = seq;
-          this._sequenceAccession = requested;
-          this.displayCoordinates = { start: 1, end: this.sequence.length };
+          this._adoptSequence(seq, requested);
           this._checkCoordinates();
           // A now-valid accession clears any stale sequence-level panel
           // left over from a previous (bad-accession) attempt.
@@ -3836,7 +3864,9 @@ class ProtvistaUniprot extends LitElement {
    * Host-level `change` handler, registered in capture phase in the
    * constructor so it runs before any other listener. It:
    *
-   *   - records zoom/pan (`display-start` / `display-end`);
+   *   - records zoom/pan (`display-start` / `display-end`), drops the
+   *     announcement of the range before it, and re-renders when that changes
+   *     which zoom and pan buttons are available;
    *   - copies `nightingale-linegraph-track`'s lowercase `eventtype` to
    *     `eventType`, so there is one spelling for every track;
    *   - notes that a track answered the click under way (see `_onClick`);
@@ -3860,6 +3890,10 @@ class ProtvistaUniprot extends LitElement {
     }
     if (detail['display-end']) {
       this.displayCoordinates.end = detail['display-end'];
+    }
+    if (detail['display-start'] || detail['display-end']) {
+      this._clearRangeAnnouncement();
+      this._syncRangeControls();
     }
     if (detail.eventType === undefined && detail.eventtype !== undefined) {
       detail.eventType = detail.eventtype;
@@ -4124,6 +4158,7 @@ class ProtvistaUniprot extends LitElement {
     document.removeEventListener('keydown', this._onDocumentKeydown);
     clearTimeout(this._movedTimer);
     clearTimeout(this._announceTimer);
+    clearTimeout(this._rangeAnnounceTimer);
     clearTimeout(this._noteAnnounceTimer);
     this._closeNotePopover();
     this._variablesObserver?.disconnect();
@@ -4840,6 +4875,123 @@ class ProtvistaUniprot extends LitElement {
         Reset to default
       </button>
     </span>`;
+  }
+
+  // ── Zoom and pan ────────────────────────────────────────────
+
+  /** The range on screen, inside the sequence. */
+  private _displayRange(): DisplayRange {
+    return clampRange(this.displayCoordinates, this.sequence?.length ?? 1);
+  }
+
+  /** The zoom and pan buttons that would change nothing now. */
+  private _spentRangeActions(): Set<RangeAction> {
+    return spentActions(this._displayRange(), this.sequence?.length ?? 1);
+  }
+
+  /**
+   * Show a range, the way a drag on the ruler does: one `change` for the
+   * manager, which passes it to every track. `_onChangeCapture` records it on
+   * the way, and a consumer's listener sees it.
+   */
+  private _showRange({ start, end }: DisplayRange): void {
+    const detail: ProtvistaChangeEventDetail = {
+      'display-start': start,
+      'display-end': end,
+    };
+    this.querySelector('nightingale-manager')?.dispatchEvent(
+      new CustomEvent('change', { detail, bubbles: true })
+    );
+  }
+
+  /**
+   * Take `sequence` as the protein's, under its key (see
+   * `_sequenceAccession`). Another protein is shown whole. The one already
+   * there keeps its range: `_init()` also runs when the viewer is moved in the
+   * page, when a `data-*` attribute changes, and for a new config.
+   */
+  private _adoptSequence(sequence: string, key: string): void {
+    const same = sequence === this.sequence && key === this._sequenceAccession;
+    this.sequence = sequence;
+    this._sequenceAccession = key;
+    if (!same) this._showWholeSequence(sequence.length);
+  }
+
+  /**
+   * Show the whole of a new protein of `length` residues. A viewer already on
+   * screen is also told through its manager, which still holds the last
+   * protein's range: the ruler would keep it, and the tracks would go back to
+   * it on the next hover.
+   */
+  private _showWholeSequence(length: number): void {
+    this.displayCoordinates = { start: 1, end: length };
+    this._clearRangeAnnouncement();
+    if (!this.querySelector('nightingale-manager')) return;
+    void this.updateComplete.then(() => this._showRange(this._displayRange()));
+  }
+
+  private _onRangeButton(action: RangeAction): void {
+    if (!this.sequence || this._spentRangeActions().has(action)) return;
+    const { length } = this.sequence;
+    const range = nextRange(action, this._displayRange(), length);
+    this._showRange(range);
+    this._rangeAnnounceTimer = setTimeout(() => {
+      this._rangeAnnouncement = `Showing residues ${range.start} to ${range.end} of ${length}.`;
+      this._announce(this._rangeAnnouncement);
+    }, RANGE_ANNOUNCE_MS);
+  }
+
+  /**
+   * Drop the range announcement, made or still to come: the range has moved
+   * on. Emptying the live region also lets the same range be announced again,
+   * since a region whose text does not change says nothing.
+   */
+  private _clearRangeAnnouncement(): void {
+    clearTimeout(this._rangeAnnounceTimer);
+    if (this._announcement === this._rangeAnnouncement) this._announce('');
+  }
+
+  /**
+   * Re-render when the range on screen changes which buttons are available.
+   * `displayCoordinates` is not reactive, so that a drag, which changes it
+   * many times a second, doesn't render the whole viewer each time.
+   */
+  private _syncRangeControls(): void {
+    if ([...this._spentRangeActions()].join() !== this._spentDrawn) {
+      this.requestUpdate();
+    }
+  }
+
+  /**
+   * The zoom and pan buttons beside the ruler. One that would change nothing
+   * is `aria-disabled`, not `disabled`, which would drop keyboard focus to
+   * <body> when a press reaches the limit; the handler ignores the press.
+   */
+  private _renderRangeControls() {
+    const spent = this._spentRangeActions();
+    this._spentDrawn = [...spent].join();
+    const control = `${CSS_PREFIX}-range-control`;
+    return html`<div
+      class="${CSS_PREFIX}-toolbar-row ${control}s"
+      role="group"
+      aria-label="Zoom and pan"
+    >
+      ${RANGE_BUTTONS.map(
+        ({ action, name, icon }) =>
+          html`<button
+            type="button"
+            class="${control} ${control}--${action}"
+            aria-label="${name}"
+            title="${name}"
+            aria-disabled="${spent.has(action) ? 'true' : nothing}"
+            @click="${() => this._onRangeButton(action)}"
+          >
+            <span class="${control}__icon" aria-hidden="true"
+              >${svg`${unsafeHTML(inlineSvg(icon))}`}</span
+            >
+          </button>`
+      )}
+    </div>`;
   }
 
   // ── Image export ────────────────────────────────────────────
@@ -5577,12 +5729,14 @@ class ProtvistaUniprot extends LitElement {
                 >${this._renderCustomizeToggle()}${this._renderImageExportButton()}${this._renderCustomizeActions()}</span
               >${viewerNotes}
             </div>
-            ${this._renderChangeStatus()}
+            ${this._renderRangeControls()}${this._renderChangeStatus()}
           </div>
           <div class="${CSS_PREFIX}-track-content">
             <nightingale-navigation
               length="${this.sequence.length}"
               height="40"
+              display-start=${this.displayCoordinates?.start}
+              display-end="${this.displayCoordinates?.end}"
             ></nightingale-navigation>
             <nightingale-sequence
               length="${this.sequence.length}"

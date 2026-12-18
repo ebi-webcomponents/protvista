@@ -271,6 +271,63 @@ export default css`
     }
   }
 
+  /* Zoom and pan: five 24px squares (WCAG 2.5.8) in the Customize button's
+     border and colours. */
+  protvista-uniprot .${p}-range-control {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #8c8c8c;
+    border-radius: var(--protvista-radius, 4px);
+    background: var(--protvista-color-surface, #ffffff);
+    color: var(--protvista-color-text, #222222);
+    cursor: pointer;
+  }
+
+  protvista-uniprot .${p}-range-control:hover:not([aria-disabled]) {
+    background: var(--protvista-color-bg-hover, #f1f7ff);
+  }
+
+  protvista-uniprot .${p}-range-control[aria-disabled] {
+    border-color: var(--protvista-color-border, #c5c8cc);
+    cursor: default;
+  }
+
+  /* The icon only: the button keeps focus, and its ring must not fade. */
+  protvista-uniprot .${p}-range-control[aria-disabled] .${p}-range-control__icon {
+    opacity: 0.4;
+  }
+
+  protvista-uniprot .${p}-range-control__icon {
+    display: inline-flex;
+  }
+
+  protvista-uniprot .${p}-range-control svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  protvista-uniprot .${p}-range-control--pan-left svg {
+    transform: rotate(-90deg);
+  }
+
+  protvista-uniprot .${p}-range-control--pan-right svg {
+    transform: rotate(90deg);
+  }
+
+  /* On the narrowest columns, two buttons fit side by side without a gap. */
+  @container ${p}-toolbar (max-width: 130px) {
+    protvista-uniprot .${p}-range-controls {
+      gap: 0;
+    }
+  }
+
+  protvista-uniprot .${p}-range-control:focus-visible,
   protvista-uniprot .${p}-customize-toggle:focus-visible,
   protvista-uniprot .${p}-customize-action:focus-visible,
   protvista-uniprot .${p}-switch:focus-visible,
