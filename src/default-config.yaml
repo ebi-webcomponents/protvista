@@ -49,6 +49,7 @@ sources:
   proteomicsHpp: https://www.ebi.ac.uk/proteins/api/proteomics/hpp/{accession}
   interproDomains: https://www.ebi.ac.uk/interpro/wwwapi/entry/all/protein/uniprot/{accession}?type=domain&page_size=100
   alphafoldPrediction: https://alphafold.ebi.ac.uk/api/prediction/{accession}
+  alphafoldDomains: https://alphafold.ebi.ac.uk/api/domains/{accession}
 
 rows:
   # ───────────────────────────────────────────────────────────
@@ -468,19 +469,17 @@ rows:
         description: PDBe 3D structure coverage
 
   # ───────────────────────────────────────────────────────────
-  # 14. AlphaFold confidence
-  # The `alphafold-confidence` semantic kind carries the canonical
-  # AlphaFold pLDDT colour ramp (`alphafold-ramp`) — no explicit
-  # `rendering.colorScale` needed.
+  # 14. Predicted — AlphaFold confidence, AlphaMissense
+  # pathogenicity and AlphaFold predicted domains.
+  # The `alphafold-confidence` / `alphamissense-pathogenicity` /
+  # `alphamissense-heatmap` kinds carry their colour ramps; the
+  # collapsed view draws the first track (confidence), so the group
+  # pins the coloured-sequence component and the AlphaFold ramp
+  # rather than falling back to a mixed canvas track.
   # ───────────────────────────────────────────────────────────
-  - id: ALPHAFOLD_CONFIDENCE
-    label: '{% help slug="structure_section#alphafold-structural-models" %}AlphaFold{% /help %}'
-    # Explicit group-level rendering so the collapsed aggregate
-    # view uses the same AlphaFold ramp as the per-track coloured
-    # sequence. The child track's `alphafold-confidence` kind already
-    # carries this preset at track level; repeating it here keeps
-    # parity with the legacy config, whose group block had
-    # `scale:` / `color-range:` attributes inlined.
+  - id: PREDICTED
+    label: Predicted
+    component: nightingale-colored-sequence
     rendering:
       colorScale:
         theme: alphafold-ramp
@@ -492,24 +491,8 @@ rows:
           source: [alphafoldPrediction, proteins]
         description: AlphaFold prediction confidence
 
-  # ───────────────────────────────────────────────────────────
-  # 15. AlphaMissense pathogenicity
-  # `alphamissense-pathogenicity` / `alphamissense-heatmap` kinds apply the
-  # `alphamissense-ramp` theme automatically.
-  # ───────────────────────────────────────────────────────────
-  - id: ALPHAMISSENSE_PATHOGENICITY
-    label: '{% help slug="structure_section#alphamissense-prediction-of-genetic-variation-consequence-in-the-feature-viewer" %}AlphaMissense{% /help %}'
-    # Explicit group-level rendering so the collapsed aggregate
-    # view uses the same AlphaMissense ramp as the per-track coloured
-    # sequence. The `alphamissense-pathogenicity` kind carries this
-    # preset at track level only, and a group's rendering never
-    # inherits from its tracks' kinds.
-    rendering:
-      colorScale:
-        theme: alphamissense-ramp
-    tracks:
       - id: alphamissense_pathogenicity
-        label: Average Pathogenicity Score
+        label: '{% help slug="structure_section#alphamissense-prediction-of-genetic-variation-consequence-in-the-feature-viewer" %}Average Pathogenicity Score{% /help %}'
         kind: alphamissense-pathogenicity
         data:
           source: [alphafoldPrediction, proteins]
@@ -522,3 +505,9 @@ rows:
         data:
           source: [alphafoldPrediction, proteins]
         description: AlphaMissense pathogenicity
+
+      - id: alphafold_domains
+        label: '[TED Domains](https://alphafold.ebi.ac.uk/entry/{accession})'
+        kind: alphafold-domains
+        data: alphafoldDomains
+        description: Domains predicted from the AlphaFold structure (TED), with their CATH classification. A discontinuous domain is drawn in segments.

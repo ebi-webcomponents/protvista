@@ -52,6 +52,7 @@ export const SEED_URLS = [
   'https://www.ebi.ac.uk/proteins/api/proteomics/ptm/P05067',
   'https://www.ebi.ac.uk/proteins/api/proteomics/hpp/P05067',
   'https://www.ebi.ac.uk/interpro/wwwapi/entry/all/protein/uniprot/P05067?type=domain&page_size=100',
+  'https://alphafold.ebi.ac.uk/api/domains/P05067',
   'https://alphafold.ebi.ac.uk/api/prediction/P05067',
   // The same endpoint again, with the query `<protvista-uniprot-structure>`
   // adds for itself (`Use predictions API for fetching complexes`, a6803a2).

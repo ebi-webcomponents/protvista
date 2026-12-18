@@ -226,6 +226,14 @@ const BUILTIN_SEMANTIC_KINDS: readonly BuiltinSemanticKindEntry[] = [
     },
   ],
   [
+    'alphafold-domains',
+    {
+      component: 'nightingale-track-canvas',
+      shape: 'feature',
+      adapter: 'alphafold-domains-json',
+    },
+  ],
+  [
     'linegraph',
     {
       component: 'nightingale-linegraph-track',

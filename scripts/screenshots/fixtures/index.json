@@ -1,4 +1,12 @@
 {
+  "https://alphafold.ebi.ac.uk/api/domains/P05067": {
+    "file": "net/alphafold.ebi.ac.uk/api/domains/P05067",
+    "status": 200,
+    "contentType": "application/json",
+    "bytes": 1084,
+    "sha256": "526b01ef79f26ac6a7aaf7d1484f18fe7e36b69876e738cfd225cc95b11e60e0",
+    "recordedAt": "2026-12-18T10:20:15.815Z"
+  },
   "https://alphafold.ebi.ac.uk/api/prediction/P05067": {
     "file": "net/alphafold.ebi.ac.uk/api/prediction/P05067",
     "status": 200,

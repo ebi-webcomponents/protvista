@@ -286,9 +286,7 @@ describe('heatmap colours come from the track colorScale', () => {
       'utf8'
     );
     const config = await loadConfig(yaml, { accession: 'P05067' });
-    const group = config.rows.find(
-      (r) => r.id === 'ALPHAMISSENSE_PATHOGENICITY'
-    )!;
+    const group = config.rows.find((r) => r.id === 'PREDICTED')!;
     const track = group.tracks.find((t) => t.kind === 'alphamissense-heatmap')!;
     const key = `${group.id}-${track.id}`;
     const hmData = cells(['A', 'C'], 0.25);

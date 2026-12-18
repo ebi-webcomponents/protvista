@@ -86,6 +86,16 @@ export const tooltipDefaults: TooltipDefaultsRegistry = {
     ],
   },
 
+  'alphafold-domains': {
+    kind: 'fields',
+    fields: [
+      { path: 'name', label: 'Domain' },
+      { path: 'cathAssignmentLevel', label: 'CATH assignment' },
+      { path: 'segments', label: 'Segments' },
+      { path: 'plddt', label: 'Average pLDDT' },
+    ],
+  },
+
   'rna-editing': {
     kind: 'fields',
     fields: [

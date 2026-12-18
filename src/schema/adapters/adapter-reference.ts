@@ -328,5 +328,15 @@ export const ADAPTER_REFERENCE: readonly AdapterDoc[] = [
     inputs: 2,
     fetchesSecondaryUrl: true,
   },
+  {
+    name: 'alphafold-domains-json',
+    tier: 'domain',
+    kind: 'alphafold-domains',
+    component: 'nightingale-track-canvas',
+    inputSummary:
+      'AlphaFold DB domains response — `{ annotations: [{ ted_domain_no, cath_label, plddt, segments: [{ af_start, af_end }] }] }`. Each domain becomes one feature whose segments are fragments of one location, so a discontinuous domain is drawn in pieces.',
+    inputs: 1,
+    fetchesSecondaryUrl: false,
+  },
 ];
 
