@@ -28,6 +28,25 @@ attribute nothing changes, and the code that makes the image (the
 [Save the view as an image](https://ebi-webcomponents.github.io/protvista/embed#save-the-view-as-an-image)
 (#392).
 
+### Fixed: the AlphaMissense average track draws every score in its own colour
+
+Three of the eight score ranges on the average-pathogenicity track were drawn
+in another range's colour, and the same went for the collapsed AlphaMissense
+group. The most benign residues looked likely pathogenic. Every user sees
+these colours change:
+
+| Average score | Was drawn | Now drawn |
+|---|---|---|
+| 0–0.1132 | light salmon `#e99e7c` | blue `#4290bf` |
+| 0.2264–0.3395 | light peach `#edcdba` | pale blue `#c3d6e0` |
+| 0.7264–0.8632 | dark red `#b2182b` | red-orange `#d15e4b` |
+
+To do this, three of the letters the `alphamissense-average-csv` adapter writes
+have changed: `H` is now `C`, `L` is now `S` and `p` is now `R`. This matters
+only if your code reads the letter (`detail.feature.aa` in a `change` event) or
+supplies its own string to such a track. Strings in the old letters draw
+exactly as before, so switch to the new ones to get the right colours (#420).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

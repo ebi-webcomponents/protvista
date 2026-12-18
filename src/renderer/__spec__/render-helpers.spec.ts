@@ -9,9 +9,8 @@
  * — the renderer won't log a warning, the coloured-sequence strip
  * just comes out different.
  *
- * The two built-in theme expansions are byte-for-byte parity targets
- * with the pre-schema `src/config.ts` — losing a stop or flipping a
- * decimal is a rendering regression. Those literal strings live here
+ * The two built-in theme expansions are pinned exactly — losing a stop or
+ * flipping a decimal is a rendering regression. Those literal strings live here
  * (and in `render-helpers.ts`) on purpose, duplicated verbatim, so a
  * mismatch surfaces the full diff rather than a cryptic attribute-
  * value change.
@@ -33,7 +32,7 @@ describe('colorScaleToAttrs', () => {
     expect(colorScaleToAttrs({})).toEqual({});
   });
 
-  it('expands the alphafold-ramp theme to the legacy scale / color-range pair', () => {
+  it('expands the alphafold-ramp theme to its scale / color-range pair', () => {
     expect(colorScaleToAttrs({ theme: 'alphafold-ramp' })).toEqual({
       scale: 'H:90,M:70,L:50,D:0',
       colorRange:
@@ -41,13 +40,24 @@ describe('colorScaleToAttrs', () => {
     });
   });
 
-  it('expands the alphamissense-ramp theme to the legacy scale / color-range pair', () => {
+  it('expands the alphamissense-ramp theme to its scale / color-range pair', () => {
     expect(colorScaleToAttrs({ theme: 'alphamissense-ramp' })).toEqual({
       scale:
-        '-:-1,B:0,H:0.1132,V:0.2264,L:0.3395,A:0.4527,l:0.5895,h:0.7264,p:0.8632,P:1',
+        '-:-1,B:0,C:0.1132,V:0.2264,S:0.3395,A:0.4527,l:0.5895,h:0.7264,R:0.8632,P:1',
       colorRange:
         'transparent:-1,#2166ac:0,#4290bf:0.1132,#8cbcd4:0.2264,#c3d6e0:0.3395,#e2e2e2:0.4527,#edcdba:0.5895,#e99e7c:0.7264,#d15e4b:0.8632,#b2182b:1',
     });
+  });
+
+  it('gives every built-in scale letters that stay distinct in upper case', () => {
+    // nightingale-colored-sequence upper-cases the keys, so `H` and `h`
+    // would be one entry, holding whichever came last (#420).
+    for (const theme of ['alphafold-ramp', 'alphamissense-ramp']) {
+      const keys = colorScaleToAttrs({ theme })
+        .scale!.split(',')
+        .map((entry) => entry.split(':')[0].toUpperCase());
+      expect(new Set(keys).size, theme).toBe(keys.length);
+    }
   });
 
   it('synthesises color-range from explicit stops (no scale emitted)', () => {

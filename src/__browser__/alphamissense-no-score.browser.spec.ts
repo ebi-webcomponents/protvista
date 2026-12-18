@@ -74,7 +74,7 @@ async function render(rows: string[]) {
 describe('AlphaMissense residue with no score', () => {
   it('draws a position missing from the CSV transparent, not certainly benign', async () => {
     const { seq, fills } = await render(['M1A,0.05,LBen', 'K3R,0.9,LPath']);
-    expect(seq).toBe('H-P');
+    expect(seq).toBe('C-P');
     expect(fills[1]).not.toBe(CERTAINLY_BENIGN);
     expect(alpha(fills[1])).toBe(0);
     // A real score at either end of the ramp is still painted.
@@ -88,7 +88,7 @@ describe('AlphaMissense residue with no score', () => {
       'A2V,abc,Amb',
       'K3R,0.9,LPath',
     ]);
-    expect(seq).toBe('H-P');
+    expect(seq).toBe('C-P');
     expect(fills[1]).not.toBe(CERTAINLY_BENIGN);
     expect(alpha(fills[1])).toBe(0);
   });

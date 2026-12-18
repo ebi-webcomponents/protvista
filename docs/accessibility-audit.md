@@ -13,7 +13,6 @@ This is the accessibility audit report for `protvista-uniprot`, a named Q3 outpu
 - **The largest failures are in the tracks themselves.** Features, variants and scores are drawn on canvas or SVG by the upstream Nightingale components. They have no text alternative and cannot be reached with a keyboard, and their details (tooltips) open only with a pointer click (1.1.1, 2.1.1, 4.1.2). Zooming needs a drag or Ctrl+scroll (2.1.1, 2.5.7).
 - **Colour-blind check.** Under protanopia and deuteranopia the pathogenic and benign variant colours keep their lightness difference but take the same hue (0–1° apart), so "red = pathogenic, green = benign" is lost. Under tritanopia, predicted and uncertain variants are hard to tell apart (ΔE00 8.6). Every variant is a circle, so nothing but colour separates the classes on the track.
 - **Low contrast.** As drawn, three of the four variant colours, three of the four AlphaFold colours, five of the nine AlphaMissense ramp stops and 14 of the 45 feature-type colours are below the 3:1 non-text minimum (1.4.11).
-- **A colour defect found by the audit.** The AlphaMissense average-pathogenicity track draws three of its eight score buckets in another bucket's colour. The most benign residues (score below 0.1132) are drawn in the light salmon used for likely-pathogenic scores. This is not an accessibility issue as such, but it changes what the colours mean for every reader.
 - **The four baseline gaps are all still open.** Two are tracked by #312 and the third (group header) by #417. The fourth (Nightingale internals) is assessed in this report.
 - **Issues filed:** 18, #416–#433, listed in [Issues filed](#issues-filed): #416–#425 from the first part of the audit and #426–#433 from the automated browser checks.
 
@@ -139,21 +138,21 @@ The coloured-sequence track, the registry theme and the structure-panel legend a
 
 The default config draws AlphaMissense three ways: the average-pathogenicity coloured sequence and the heatmap, both through the `alphamissense-ramp` theme, and the 3D model in the structure panel.
 
-**Coloured sequence (average pathogenicity).** The adapter puts each residue's average score into one of eight buckets and writes a letter for it; the theme's `scale` maps each letter to a value on the ramp. `nightingale-colored-sequence` 5.11 upper-cases those letters, so `H`/`h`, `L`/`l` and `P`/`p` collide and the later value wins. Measured in Chromium by `src/__browser__/score-colours.browser.spec.ts`:
+**Coloured sequence (average pathogenicity).** The adapter puts each residue's average score into one of eight buckets and writes a letter for it; the theme's `scale` maps each letter to a value on the ramp. `nightingale-colored-sequence` 5.12 upper-cases those letters, so ProtVista uses letters that stay distinct in upper case. Measured in Chromium by `src/__browser__/score-colours.browser.spec.ts`:
 
 | Letter | Score | Class | Intended | Drawn | Drawn vs white |
 |---|---|---|---|---|---|
-| `H` | 0–0.1132 | likely benign | `#4290bf` | **`#e99e7c`** (wrong) | 2.18:1 |
+| `C` | 0–0.1132 | likely benign | `#4290bf` | `#4290bf` | 3.52:1 |
 | `V` | 0.1132–0.2264 | likely benign | `#8cbcd4` | `#8cbcd4` | 2.05:1 |
-| `L` | 0.2264–0.3395 | likely benign | `#c3d6e0` | **`#edcdba`** (wrong) | 1.50:1 |
+| `S` | 0.2264–0.3395 | likely benign | `#c3d6e0` | `#c3d6e0` | 1.50:1 |
 | `A` | 0.3395–0.4527 | ambiguous (from 0.34) | `#e2e2e2` | `#e2e2e2` | 1.30:1 |
 | `l` | 0.4527–0.5895 | ambiguous, then likely pathogenic from 0.564 | `#edcdba` | `#edcdba` | 1.50:1 |
 | `h` | 0.5895–0.7264 | likely pathogenic | `#e99e7c` | `#e99e7c` | 2.18:1 |
-| `p` | 0.7264–0.8632 | likely pathogenic | `#d15e4b` | **`#b2182b`** (wrong) | 6.87:1 |
+| `R` | 0.7264–0.8632 | likely pathogenic | `#d15e4b` | `#d15e4b` | 3.88:1 |
 | `P` | 0.8632–1 | likely pathogenic | `#b2182b` | `#b2182b` | 6.87:1 |
 | `-` | no score | — | transparent | transparent | nothing drawn |
 
-- The most benign residues (`H`) are drawn in the same colour as likely-pathogenic ones (`h`), and the `L` bucket in the same colour as `l`. Only one benign bucket (`V`) is drawn blue. This affects every reader, not only colour-blind readers (#420).
+- Each of the eight score buckets is drawn in its own colour. Until #420 was fixed, three were drawn in another bucket's colour, because their letters differed from another bucket's only in case.
 - The transparent placeholder works as intended: a residue with no score draws nothing. It is close to the ambiguous colour `#e2e2e2` (ΔE00 6.1 against white under every simulation, since both are grey), so "no score" and "ambiguous" are hard to tell apart.
 
 **Heatmap and 3D model.** Both use the nine-stop ramp from `#2166ac` to `#b2182b` continuously; the heatmap leaves out the transparent placeholder stop. Sampled at the centre of each AlphaMissense class:
@@ -224,7 +223,7 @@ The tracks are drawn by the upstream `@nightingale-elements/*` 5.11 components. 
 - **Pointer-only interaction.** Features report clicks and hovers as `change` events; zooming uses the navigation brush or Ctrl+scroll.
 - **Variant glyphs.** `nightingale-variation-canvas` draws every variant as a filled circle at 60% opacity, so class can only be shown by colour.
 - **Feature opacity.** `nightingale-track-canvas` draws features at 90% opacity unless a feature sets its own.
-- **Coloured-sequence scale letters.** `nightingale-colored-sequence` upper-cases `scale` keys and residue letters, which causes the AlphaMissense colour defect above.
+- **Coloured-sequence scale letters.** `nightingale-colored-sequence` upper-cases `scale` keys and residue letters, so letters that differ only in case share one colour. ProtVista's letters avoid that (#420).
 - **Variant filter.** `nightingale-filter` puts `tabindex="0"` and `outline: none` on each checkbox's `<label>`, adding a Tab stop with no visible focus.
 - **Default type colours.** The collisions and low-contrast colours above come from Nightingale's type table.
 - **Variant axis letters.** `nightingale-variation-canvas` right-aligns its left amino-acid axis so close to the left edge of its SVG, which clips what is drawn past its edge, that wide letters lose their left 1–4 px (1.4.12).
@@ -238,7 +237,7 @@ Filed on 31 October 2026. #426–#433 come from the automated browser checks; ea
 - **[#417](https://github.com/ebi-webcomponents/protvista/issues/417).** Group header: separate the collapse button from the label's links, ⚠ badge and Retry, so it no longer fails `nested-interactive` (1.3.1, 4.1.2; baseline gap 3).
 - **[#418](https://github.com/ebi-webcomponents/protvista/issues/418).** Variants: choose consequence colours that stay distinct under colour-vision deficiency and reach 3:1 as drawn, keep the filter legend in step, and consider a non-colour cue per class (1.4.1, 1.4.11).
 - **[#419](https://github.com/ebi-webcomponents/protvista/issues/419).** Viewer: add zoom and pan controls that work with a keyboard and a single click (2.1.1, 2.5.7).
-- **[#420](https://github.com/ebi-webcomponents/protvista/issues/420).** AlphaMissense coloured sequence: three score buckets are drawn in another bucket's colour because Nightingale upper-cases the scale letters; the most benign residues are drawn likely-pathogenic salmon.
+- **[#420](https://github.com/ebi-webcomponents/protvista/issues/420).** Fixed. AlphaMissense coloured sequence: three score buckets were drawn in another bucket's colour because Nightingale upper-cases the scale letters; the most benign residues were drawn likely-pathogenic salmon.
 - **[#421](https://github.com/ebi-webcomponents/protvista/issues/421).** Score tooltips: add the class name ("Very high", "Likely pathogenic") to the pLDDT and AlphaMissense score (1.4.1).
 - **[#422](https://github.com/ebi-webcomponents/protvista/issues/422).** AlphaMissense: make the structure legend and the registry theme use the colours the track, heatmap and 3D model actually draw.
 - **[#423](https://github.com/ebi-webcomponents/protvista/issues/423).** Feature-type default colours: report the within-group collisions and the 14 colours below 3:1 to Nightingale, and decide whether ProtVista overrides the worst pairs (1.4.1, 1.4.11).

@@ -42,8 +42,8 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
   "data": {
     "ALPHAFOLD_CONFIDENCE": "HHMLD",
     "ALPHAFOLD_CONFIDENCE-alphafold_confidence": "HHMLD",
-    "ALPHAMISSENSE_PATHOGENICITY": "HHhpP",
-    "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": "HHhpP",
+    "ALPHAMISSENSE_PATHOGENICITY": "CChRP",
+    "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": "CChRP",
     "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": [
       {
         "score": 0.12,

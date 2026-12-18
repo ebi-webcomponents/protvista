@@ -7,13 +7,12 @@
  * `scripts/accessibility/palette_audit.py` reproduces the AlphaMissense table
  * from the same lookup rule, and this spec confirms the rule in Chromium.
  *
- * nightingale-colored-sequence 5.11 upper-cases the keys of `scale` when it
+ * nightingale-colored-sequence 5.12 upper-cases the keys of `scale` when it
  * parses it (so a later key overwrites an earlier one that differs only in
  * case) and upper-cases each residue letter when it looks it up. The
- * AlphaMissense buckets use `H`/`h`, `L`/`l` and `P`/`p` for different
- * scores, so three of them are drawn in another bucket's colour. The
- * AlphaMissense test records today's colours, defect included; when that
- * is fixed, update the expected table and the audit.
+ * AlphaMissense letters are therefore distinct in upper case. They used to
+ * include `H`/`h`, `L`/`l` and `P`/`p`, which drew three buckets in another
+ * bucket's colour (#420).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
@@ -115,16 +114,16 @@ describe('score colours as nightingale-colored-sequence draws them', () => {
     expect(await gradientColours('alphafold-ramp', 'DLMH')).toEqual(expected);
   });
 
-  it('records the AlphaMissense bucket colours, three of them wrong (#382 audit)', async () => {
+  it('draws each AlphaMissense bucket in its own colour (#420)', async () => {
     // Every letter the pathogenicity adapter writes, and its placeholder.
     const expected = {
-      H: '#e99e7c', // 0–0.1132: intended #4290bf, drawn as `h`
+      C: '#4290bf', // 0–0.1132
       V: '#8cbcd4', // 0.1132–0.2264
-      L: '#edcdba', // 0.2264–0.3395: intended #c3d6e0, drawn as `l`
+      S: '#c3d6e0', // 0.2264–0.3395
       A: '#e2e2e2', // 0.3395–0.4527
       l: '#edcdba', // 0.4527–0.5895
       h: '#e99e7c', // 0.5895–0.7264
-      p: '#b2182b', // 0.7264–0.8632: intended #d15e4b, drawn as `P`
+      R: '#d15e4b', // 0.7264–0.8632
       P: '#b2182b', // 0.8632–1
       '-': 'transparent', // no score
     };
@@ -133,6 +132,27 @@ describe('score colours as nightingale-colored-sequence draws them', () => {
       expected
     );
     expect(await gradientColours('alphamissense-ramp', letters)).toEqual(
+      expected
+    );
+  });
+
+  it('draws a host\'s string in the letters used before #420 as it did then', async () => {
+    // A replacement adapter or `setTrackData()` may still write these. `H`,
+    // `L` and `p` keep the wrong colour they always had until the host
+    // switches to `C`, `S` and `R`; nothing else changes under it.
+    const expected = {
+      B: '#2166ac',
+      H: '#e99e7c',
+      V: '#8cbcd4',
+      L: '#edcdba',
+      A: '#e2e2e2',
+      l: '#edcdba',
+      h: '#e99e7c',
+      p: '#b2182b',
+      P: '#b2182b',
+    };
+    const letters = Object.keys(expected).join('');
+    expect(await residueColours('alphamissense-ramp', letters)).toEqual(
       expected
     );
   });

@@ -16,8 +16,7 @@
  * Extracted from the (now-deleted) `config-bridge.ts` so the schema
  * loader output can flow directly into `<protvista-uniprot>` without
  * an intermediate legacy-shaped adapter. The two built-in themes map to
- * byte-for-byte the legacy strings the pre-schema config used, so
- * existing consumers see no visual change.
+ * fixed strings (`THEME_TO_ATTRS`).
  */
 import type {
   ColorScaleConfig,
@@ -27,16 +26,19 @@ import type {
 import { interpolateRgba, parseCssColor } from './css-color.js';
 
 /**
- * Canonical theme → legacy `(scale, colorRange)` strings.
+ * Canonical theme → `(scale, colorRange)` strings.
  *
  * `<nightingale-colored-sequence>` reads `scale` as a letter-coded
  * threshold list (`H:90,M:70,…`) which the 3-stop `ColorStop[]` form
- * doesn't carry. For the two built-in themes we hardcode the exact
- * legacy strings so parity with the pre-migration viewer is byte-for-
- * byte. Authors registering a custom theme get a synthesised
+ * doesn't carry, so the two built-in themes spell both strings out.
+ * Authors registering a custom theme get a synthesised
  * `colorRange` and no `scale` — which is fine for simple gradients
  * but stops the AlphaFold/AlphaMissense threshold labels from
  * appearing on custom scales.
+ *
+ * The component upper-cases the letters of `scale` and of the sequence, so
+ * two letters that differ only in case are one entry, holding the later
+ * value. Every letter of a theme must be distinct in upper case (#420).
  */
 const THEME_TO_ATTRS: Readonly<
   Record<string, { scale: string; colorRange: string }>
@@ -53,7 +55,7 @@ const THEME_TO_ATTRS: Readonly<
   // heatmap's colour function leaves that stop out (see PLACEHOLDER_STOPS).
   'alphamissense-ramp': {
     scale:
-      '-:-1,B:0,H:0.1132,V:0.2264,L:0.3395,A:0.4527,l:0.5895,h:0.7264,p:0.8632,P:1',
+      '-:-1,B:0,C:0.1132,V:0.2264,S:0.3395,A:0.4527,l:0.5895,h:0.7264,R:0.8632,P:1',
     colorRange:
       'transparent:-1,#2166ac:0,#4290bf:0.1132,#8cbcd4:0.2264,#c3d6e0:0.3395,#e2e2e2:0.4527,#edcdba:0.5895,#e99e7c:0.7264,#d15e4b:0.8632,#b2182b:1',
   },
