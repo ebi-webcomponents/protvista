@@ -242,8 +242,21 @@ describe('resolveTooltip — no spec (auto-fallback)', () => {
     expect(out).toBe(
       '<h5>Type</h5><p>MOD_RES</p>' +
         '<h5>Position</h5><p>42</p>' +
-        '<h5>Pathogenicity score</h5><p>0.988</p>' +
+        '<h5>Pathogenicity score</h5><p>0.988 (Likely pathogenic)</p>' +
         '<h5>Evidence</h5><p>2 evidences; first source: PubMed:1</p>'
+    );
+  });
+
+  it.each([
+    ['alphafold-confidence', 89.96, 'pLDDT', '89.96 (Confident)'],
+    ['alphafold-confidence', 90, 'pLDDT', '90 (Very high)'],
+    ['alphafold-confidence', 42.13, 'pLDDT', '42.1 (Very low)'],
+    ['alphamissense-heatmap', 0.34, 'Pathogenicity score', '0.34 (Uncertain)'],
+    ['alphamissense-pathogenicity', 0.564, 'Pathogenicity score', '0.564 (Uncertain)'],
+    ['features', 0.98765, 'Score', '0.988'],
+  ])('names the class of a %s score of %s', (kind, score, label, text) => {
+    expect(resolveTooltip({ score }, undefined, { ...ctx, kind })).toBe(
+      `<h5>${label}</h5><p>${text}</p>`
     );
   });
 

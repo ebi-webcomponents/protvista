@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { alphamissensePathogenicityAdapter } from '../alphamissense-pathogenicity-adapter.js';
 import { alphamissenseHeatmapAdapter } from '../alphamissense-heatmap-adapter.js';
+import { residueScoresOf } from '../residue-scores.js';
 import { ALPHAMISSENSE_RAMP } from '../../score-scales.js';
 
 const SEQUENCE = 'MAK';
@@ -96,6 +97,17 @@ describe('alphamissense-average-csv adapter', () => {
     const out = await alphamissensePathogenicityAdapter(prediction, protein);
     expect(out).toBe('C-P');
     expect((out as string).length).toBe(3);
+  });
+
+  it('notes the average behind each code for the tooltip', async () => {
+    // 0.1 + 0.2 is 0.30000000000000004: the noise is not part of the score.
+    stubCSV(['M1A,0.1,LBen', 'M1C,0.2,LBen', 'M1D,0,LBen', 'K3R,0.9,LPath']);
+    const out = await alphamissensePathogenicityAdapter(prediction, protein);
+    expect(out).toBe('C-P');
+    expect(residueScoresOf(prediction, out)).toEqual({
+      kind: 'alphamissense-pathogenicity',
+      values: [0.1, undefined, 0.9],
+    });
   });
 
   it('still throws on an HTTP failure', async () => {

@@ -57,6 +57,8 @@ export interface ProtvistaChangeEventDetail<Feature = Record<string, unknown>> {
   /**
    * The item under the pointer. For a line graph, an object keyed by series
    * name, each value `{ position, value }`, plus `tooltipContent` on a click.
+   * For a built-in AlphaFold or AlphaMissense coloured sequence, a click adds
+   * the residue's `score` and `tooltipContent`.
    */
   feature?: Feature & { tooltipContent?: string };
   /** Pointer position in page coordinates (`pageX`, `pageY`). */

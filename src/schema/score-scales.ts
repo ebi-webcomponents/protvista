@@ -60,3 +60,49 @@ export function alphaMissenseClass(
   if (score < uncertain.min) return benign.name;
   return score <= uncertain.max ? uncertain.name : pathogenic.name;
 }
+
+/**
+ * The AlphaFold confidence band of a pLDDT, or `undefined` outside 0–100. A
+ * band starts at its stop, so exactly 90 is "Very high", as in AlphaFold's
+ * own categories, which the track draws.
+ *
+ * The 3D model does not follow this at the limits: nightingale-structure
+ * compares with `<=`, so it paints exactly 50, 70 and 90 in the colour of the
+ * band below. A test records its rule.
+ */
+export function alphaFoldBand(plddt: number): string | undefined {
+  if (!(plddt >= 0 && plddt <= 100)) return undefined;
+  let band: string | undefined;
+  for (const { value, label } of ALPHAFOLD_RAMP) {
+    if (plddt >= value) band = label;
+  }
+  return band;
+}
+
+/** The class name of a track kind's score, if its scores have classes. */
+export function scoreClass(kind: string, score: number): string | undefined {
+  if (kind === 'alphafold-confidence') return alphaFoldBand(score);
+  // Prefix-matched on the provider, as its label is (`tooltips/resolve.ts`).
+  if (kind.startsWith('alphamissense-')) return alphaMissenseClass(score);
+  return undefined;
+}
+
+/**
+ * `text` (a rounded `score`) with the score's class: `0.988 (Likely
+ * pathogenic)`. Where rounding would move the number into another class
+ * (0.3399 shown as 0.34), it is written with as many digits as it takes to
+ * agree with the name beside it.
+ */
+export function withScoreClass(
+  kind: string,
+  score: number,
+  text: string
+): string {
+  const name = scoreClass(kind, score);
+  if (!name) return text;
+  let shown = text;
+  for (let digits = 4; scoreClass(kind, Number(shown)) !== name; digits += 1) {
+    shown = digits > 16 ? String(score) : score.toPrecision(digits);
+  }
+  return `${shown} (${name})`;
+}

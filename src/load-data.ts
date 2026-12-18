@@ -42,6 +42,8 @@
  *   7. Return, as `tooltipFieldMisses`, each track whose authored
  *      `dataTooltip` names a field none of its rendered records carries,
  *      for the component to route as `tooltip-field-miss` warnings.
+ *   8. Return the numeric scores behind each built-in coloured sequence's
+ *      letters as `residueScores`, for the component's click tooltip.
  *
  * Intentionally kept side-effect-free: no `this`, no DOM, no `console`. Tracks that
  * opt into a filter UI (`filterUI: 'nightingale-filter'`) get their
@@ -67,6 +69,10 @@ import type {
   TrackCoordinates,
 } from './schema/adapters/coordinates.js';
 import type { DecodeWarning } from './schema/adapters/feature-fields.js';
+import {
+  residueScoresOf,
+  type ResidueScores,
+} from './schema/adapters/residue-scores.js';
 import { SHAPES } from './schema/shapes.js';
 import {
   createTooltipFallback,
@@ -222,6 +228,12 @@ type LoadResult = {
    * caller routes each as a `tooltip-field-miss` warning.
    */
   tooltipFieldMisses: TooltipFieldMiss[];
+  /**
+   * The numeric score behind each letter of a coloured sequence that a
+   * built-in adapter produced, keyed by `${groupId}-${trackId}`, for the
+   * caller's click tooltip. Never part of `data`, which holds the letters.
+   */
+  residueScores: Record<string, ResidueScores>;
 };
 
 /** One track's unknown tooltip fields. See `LoadResult.tooltipFieldMisses`. */
@@ -692,6 +704,7 @@ export async function loadProtvistaData(
   const data: Record<string, unknown> = Object.create(null);
   const trackFailures: Record<string, TrackProcessingFailure> = {};
   const trackWarnings: Record<string, DecodeWarning[]> = {};
+  const residueScores: Record<string, ResidueScores> = {};
   // Keyed by `${groupId}-${trackId}`; ordered by config into
   // `tooltipFieldMisses` once every group has loaded.
   const fieldMisses = new Map<string, string[]>();
@@ -954,6 +967,8 @@ export async function loadProtvistaData(
       );
     } else if (adapter) {
       transformedData = await runProviderAdapter(adapter, trackData, attempt);
+      const scores = residueScoresOf(trackData[0], transformedData);
+      if (scores) residueScores[trackKey] = scores;
     }
 
     // 2. Filter raw data if filter is specified
@@ -1055,5 +1070,6 @@ export async function loadProtvistaData(
     trackWarnings,
     skipWarnings,
     tooltipFieldMisses,
+    residueScores,
   };
 }

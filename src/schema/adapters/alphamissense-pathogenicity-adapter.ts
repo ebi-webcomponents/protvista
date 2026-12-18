@@ -1,6 +1,7 @@
 import type { AlphaFoldPayload } from '@nightingale-elements/nightingale-structure';
 
 import type { AdapterFunction } from '../types.js';
+import { noteResidueScores } from './residue-scores.js';
 
 // from color scale B:0,C:0.1132,V:0.2264,S:0.3395,A:0.4527,l:0.5895,h:0.7264,R:0.8632,P:1
 const certainlyBenign = 0;
@@ -105,7 +106,8 @@ export const parseRows = (rawText: string): Array<AlphaMissenseRow> => {
   return rows;
 };
 
-const parseCSV = (rawText: string): string => {
+/** Each residue's average score, or `undefined` for one the CSV has none for. */
+const averageScores = (rawText: string): Array<number | undefined> => {
   const positions: Array<Array<AlphaMissenseRow>> = [];
   for (const row of parseRows(rawText)) {
     const index = row.position - 1;
@@ -119,20 +121,20 @@ const parseCSV = (rawText: string): string => {
   // the output is as long as the highest position.
   return Array.from(positions, (position) => {
     if (!position) {
-      return NO_SCORE;
+      return undefined;
     }
     // maximum
     // const value = Math.max(
     //   ...position.map((variation) => variation.pathogenicityScore)
     // );
     // average
-    const value =
+    return (
       position.reduce(
         (acc, variation) => acc + variation.pathogenicityScore,
         0
-      ) / position.length;
-    return getPathogenicityCode(value) ?? NO_SCORE;
-  }).join('');
+      ) / position.length
+    );
+  });
 };
 
 /**
@@ -144,16 +146,18 @@ const parseCSV = (rawText: string): string => {
  * the adapter: a throw reaches the loader's per-track catch and is routed
  * like any other track failure — a badge, the event, and (this being a
  * provider source) a Retry, since an outage here is usually transient.
- * Unchecked, an error page's body went on to `parseCSV` as if it were data.
+ * Unchecked, an error page's body went on to be parsed as if it were data.
  */
-const loadAndParseAnnotations = async (url: string): Promise<string> => {
+const loadAverageScores = async (
+  url: string
+): Promise<Array<number | undefined>> => {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
       `AlphaMissense pathogenicity data unavailable (HTTP ${response.status}) at ${url}`
     );
   }
-  return parseCSV(await response.text());
+  return averageScores(await response.text());
 };
 
 type PartialProtein = {
@@ -173,10 +177,22 @@ export const alphamissensePathogenicityAdapter: AdapterFunction = async (
       protein.sequence.sequence === sequence && amAnnotationsUrl
   );
   if (alphaFoldSequenceMatch.length === 1) {
-    const heatmapData = await loadAndParseAnnotations(
+    const averages = await loadAverageScores(
       alphaFoldSequenceMatch[0].amAnnotationsUrl
     );
-    return heatmapData;
+    const codes = averages
+      .map(
+        (score) =>
+          (score === undefined ? undefined : getPathogenicityCode(score)) ??
+          NO_SCORE
+      )
+      .join('');
+    noteResidueScores(data, codes, {
+      kind: 'alphamissense-pathogenicity',
+      // Without the noise adding up decimals leaves (0.30000000000000004).
+      values: averages.map((score) => score && Number(score.toFixed(6))),
+    });
+    return codes;
   } else if (alphaFoldSequenceMatch.length > 1) {
     console.warn(
       `Found more than one matches (${alphaFoldSequenceMatch.length}) for AlphaMissense pathogenicity score against protein sequence: ${protein.sequence}`

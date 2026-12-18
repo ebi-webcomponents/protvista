@@ -40,6 +40,7 @@ import Markdoc, {
 } from '@markdoc/markdoc';
 import type { TooltipContext, TooltipSpec, FieldSpec } from './types.js';
 import { escapeHtml, sanitizeUrl } from '../utils/security.js';
+import { withScoreClass } from '../schema/score-scales.js';
 
 // -----------------------------------------------------------------------------
 // Dot-path resolver
@@ -514,12 +515,11 @@ function formatNumber(value: number): string {
 function formatScore(value: unknown, kind: string): string {
   if (typeof value !== 'number') return String(value);
   if (!Number.isFinite(value)) return String(value);
-  if (kind === 'alphafold-confidence') {
-    return Number.isInteger(value)
-      ? String(value)
-      : Number(value.toFixed(1)).toString();
-  }
-  return formatNumber(value);
+  const text =
+    kind === 'alphafold-confidence'
+      ? Number(value.toFixed(1)).toString()
+      : formatNumber(value);
+  return withScoreClass(kind, value, text);
 }
 
 function scoreLabel(kind: string): string {

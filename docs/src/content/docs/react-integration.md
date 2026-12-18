@@ -37,6 +37,8 @@ The first three are emitted by the underlying Nightingale track (`@nightingale-e
 
 A line-graph click arrives with `feature` set to each series' point at the clicked position, keyed by series name (`{ [name]: { position, value } }`, the same shape its hover sends), plus a `tooltipContent` listing them.
 
+A click on a residue of the built-in AlphaFold confidence or AlphaMissense average track arrives with the residue's `score` and a `tooltipContent` that gives it with its class, such as `0.988 (Likely pathogenic)`. The rest of `feature` is the component's own: `start`, `end`, and the letter (`aa`), colour and scale `value` it drew.
+
 uniprot-website dismisses on `hideTooltipEvents = new Set([undefined, 'reset', 'click'])`: a bare event (no `eventType`), a `reset`, and a fresh `click` all hide the current overlay — the `click` then re-opens for the newly clicked feature.
 
 ### `track` says where the event came from

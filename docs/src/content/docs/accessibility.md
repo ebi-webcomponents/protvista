@@ -62,7 +62,7 @@ This page lists only limitations that have been verified in the code or by a tes
 
 - **Read a variant's class without colour:** in the variants filter, untick every class but one; only that class stays on the track. The tooltip also names the clinical significance.
 - **Avoid the 3D view's letter keys:** move the pointer off the 3D view before typing.
-- **Read AlphaFold and AlphaMissense values:** click a residue; the tooltip gives the pLDDT or pathogenicity score as a number.
+- **Read AlphaFold and AlphaMissense values without colour:** zoom in until each residue is drawn on its own, then click one. The tooltip gives the score and the name of its class, such as "95 (Very high)". The AlphaMissense heatmap's tooltip gives both too.
 - **Tell feature types apart:** expand the group. Each type then has its own track with a text label.
 - **Simulate colour-vision deficiency** in Chrome or Edge under DevTools › Rendering › "Emulate vision deficiencies" to see what your readers see.
 - **Change the colours** of your own tracks with `rendering.color` or a custom colour scale; see [Theme the viewer](/protvista/theming) and [Escape hatches](/protvista/escape-hatches).
