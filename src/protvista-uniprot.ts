@@ -120,8 +120,13 @@ import {
 } from './layout-persistence.js';
 import { applyLayoutToConfig } from './schema/denormalize.js';
 
+// Image export. The capture library itself is imported on first use.
+import { captureViewer, type ExportImageOptions } from './export/capture.js';
+import { IMAGE_FILENAME, downloadBlob } from './export/download.js';
+
 import loaderIcon from './icons/spinner.svg';
 import slidersIcon from './icons/sliders.svg';
+import downloadIcon from './icons/download.svg';
 import notApplicableIcon from './icons/not-applicable.svg';
 import chevronUpIcon from './icons/chevron-up.svg';
 import { inlineSvg } from './icons/inline.js';
@@ -622,6 +627,15 @@ class ProtvistaUniprot extends LitElement {
    * error badges and the panel show their author detail. Off by default.
    */
   showWarnings: boolean;
+  /**
+   * Show a "Download image" button beside Customize (`image-export`
+   * attribute). Off by default; `exportImage()` works either way.
+   */
+  imageExport: boolean;
+  /** Whether the "Download image" button is making an image. */
+  private _exportingImage = false;
+  /** `_loadDataInComponents()` runs still waiting for their frame. */
+  private _pendingPushes = 0;
   private hasData: boolean;
   private loading: boolean;
   private data: { [key: string]: any };
@@ -954,6 +968,7 @@ class ProtvistaUniprot extends LitElement {
     this.nostructure = false;
     this.quietNotices = false;
     this.showWarnings = false;
+    this.imageExport = false;
     this.hasData = false;
     this.loading = true;
     this.data = Object.create(null);
@@ -1296,6 +1311,12 @@ class ProtvistaUniprot extends LitElement {
         reflect: true,
         attribute: 'show-warnings',
       },
+      imageExport: {
+        type: Boolean,
+        reflect: true,
+        attribute: 'image-export',
+      },
+      _exportingImage: { state: true },
       _openNote: { state: true },
     };
   }
@@ -1632,6 +1653,7 @@ class ProtvistaUniprot extends LitElement {
       this._clearNotes('load', only);
     } else {
       this._clearNotes('load');
+      this._clearNotes('export');
       this._announcedNotes = '';
     }
     this._collectTrackErrors(trackUrls, fetchErrors, trackFailures, only);
@@ -2455,7 +2477,10 @@ class ProtvistaUniprot extends LitElement {
   }
 
   async _loadDataInComponents() {
+    this._pendingPushes += 1;
     await frame();
+    // Nothing below yields, so the push is over before anyone can ask.
+    this._pendingPushes -= 1;
     this._fillVariationSequence();
     this._heatmapsDrawnThisWalk = new WeakMap();
     try {
@@ -4737,6 +4762,93 @@ class ProtvistaUniprot extends LitElement {
     </span>`;
   }
 
+  // ── Image export ────────────────────────────────────────────
+
+  /**
+   * The viewer as a PNG, `scale` image pixels to each CSS pixel (3 when
+   * omitted). The controls, an open tooltip and the 3D structure are left out.
+   *
+   * Waits for the tracks to finish drawing. Rejects when there are none, when
+   * they don't finish, when `scale` is not a positive number, when the image is
+   * too large for the browser, or when the viewer is removed from the page. The
+   * caller handles that, so nothing is reported here.
+   */
+  async exportImage(opts: ExportImageOptions = {}): Promise<Blob> {
+    return captureViewer(this, opts, this._renderedForImage);
+  }
+
+  /**
+   * Whether the viewer's own rendering is done, data pushed to the tracks
+   * included. Leaves Customize mode on the way, however late it was opened: its
+   * row controls, and its stubs for hidden rows, are not part of the figure.
+   */
+  private _renderedForImage = (): boolean => {
+    if (this._customizeMode) this._toggleCustomizeMode();
+    return !this.isUpdatePending && this._pendingPushes === 0;
+  };
+
+  /**
+   * The opt-in "Download image" button, beside Customize. Busy is
+   * `aria-disabled` rather than `disabled`, which would drop keyboard focus
+   * to <body>; the handler is what ignores a second press.
+   */
+  private _renderImageExportButton() {
+    if (!this.imageExport) return nothing;
+    const busy = this._exportingImage;
+    return html`<button
+      type="button"
+      class="${CSS_PREFIX}-customize-action ${CSS_PREFIX}-image-export"
+      aria-busy="${busy ? 'true' : nothing}"
+      aria-disabled="${busy ? 'true' : nothing}"
+      @click="${this._onExportImage}"
+    >
+      <span class="${CSS_PREFIX}-image-export__icon" aria-hidden="true"
+        >${svg`${unsafeHTML(inlineSvg(downloadIcon))}`}</span
+      >
+      Download image
+    </button>`;
+  }
+
+  private _onExportImage = async () => {
+    if (this._exportingImage) return;
+    this._exportingImage = true;
+    // The last attempt's failure. Marked as announced, so the notes that
+    // remain are not read out again for having lost one.
+    this._clearNotes('export');
+    this._announcedNotes = this._noteSignature();
+    this._announce('Preparing image…');
+    try {
+      const image = await this.exportImage();
+      // Removed while the image was made: whoever pressed the button has moved
+      // on, and a file or a warning now would come from nowhere.
+      if (!this.isConnected) return;
+      downloadBlob(image, IMAGE_FILENAME);
+      this._announce('Image downloaded.');
+    } catch (err) {
+      if (!this.isConnected) return;
+      const reason = err instanceof Error ? err.message : String(err);
+      // A warning, not an error: an error on the viewer would replace it
+      // with the panel, and it still works.
+      this._report(
+        {
+          severity: 'warning',
+          scope: 'viewer',
+          phase: 'image-export',
+          code: 'image-export-failed',
+          consoleLevel: 'warn',
+          message: `[protvista-uniprot] Could not export the image: ${reason}`,
+        },
+        { consoleArgs: [err] }
+      );
+      // Said here in full, whatever the display switches show, rather than
+      // as one of "n notes".
+      this._announcedNotes = this._noteSignature();
+      this._announce(NOTICE_TEXT['image-export-failed']({}));
+    } finally {
+      this._exportingImage = false;
+    }
+  };
+
   /**
    * Drop move history for items no longer out of authored order, so a stale
    * entry never ties with — and wins over — the row actually moved since.
@@ -5382,7 +5494,7 @@ class ProtvistaUniprot extends LitElement {
               class="${CSS_PREFIX}-toolbar-row ${CSS_PREFIX}-toolbar-row--customize"
             >
               <span class="${CSS_PREFIX}-customize-line"
-                >${this._renderCustomizeToggle()}${this._renderCustomizeActions()}</span
+                >${this._renderCustomizeToggle()}${this._renderImageExportButton()}${this._renderCustomizeActions()}</span
               >${viewerNotes}
             </div>
             ${this._renderChangeStatus()}

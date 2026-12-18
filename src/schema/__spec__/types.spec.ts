@@ -296,6 +296,7 @@ describe('Escape-hatch API signatures', () => {
       resetLayout: noop,
       getLayout: () => ({ order: null, tracks: {}, hidden: { rows: {}, tracks: {} } }),
       getConfig: () => undefined,
+      exportImage: () => Promise.resolve(new Blob()),
       setConfig: () => Promise.resolve(),
       on: noop,
     };

@@ -61,7 +61,8 @@ export type FailureCode =
   | 'data-field-ignored'
   | 'url-variable-unresolved'
   | 'unrendered-component'
-  | 'theme-color-ignored';
+  | 'theme-color-ignored'
+  | 'image-export-failed';
 
 /** Where a visitor notice goes: the track's label, the top bar, or nowhere. */
 export type NoticeTarget = 'none' | 'track' | 'viewer';
@@ -250,6 +251,18 @@ export const ROUTING_TABLE: readonly RoutingRule[] = [
     notice: 'viewer',
     rationale:
       'Never fetched, so the track has no data (and no row) or only part of it; the notice goes on the viewer and names the tracks.',
+  },
+  {
+    severity: 'warning',
+    scope: 'viewer',
+    phase: 'image-export',
+    code: 'image-export-failed',
+    event: true,
+    panel: 'never',
+    badge: false,
+    notice: 'viewer',
+    rationale:
+      'The viewer still works, so no panel; the person who pressed Download image is told there is no file.',
   },
   {
     severity: 'warning',

@@ -52,6 +52,7 @@ describe('the playground preview', () => {
     );
     expect(note.getAttribute('aria-label')).toBe('Note about Lab hits');
     expect(preview()!.hasAttribute('show-warnings')).toBe(false);
+    expect(preview()!.hasAttribute('image-export')).toBe(true);
     expect(preview()!.querySelector(`.${CSS_PREFIX}-note--author`)).toBeNull();
     await vi.waitFor(() =>
       expect(

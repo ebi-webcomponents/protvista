@@ -251,6 +251,7 @@ function renderPreview(
   // No accession for a `sequence:` config: it shows its own protein, and an
   // accession beside it is an error.
   if (accession) element.setAttribute('accession', accession);
+  element.setAttribute('image-export', '');
   previewHost.append(element);
 }
 

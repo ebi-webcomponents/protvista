@@ -16,6 +16,18 @@ get a `change` event with `eventType: 'reset'` and `highlight: null`, so the
 type of `highlight` in `ProtvistaChangeEventDetail` is now `string | null`
 (#391).
 
+### Added: download the viewer as an image
+
+The new `image-export` attribute shows a **Download image** button beside
+Customize, which saves the view as a PNG for a paper, a poster or a slide. Text
+and tracks are redrawn at three times screen size, so they stay sharp, and the
+controls and the 3D structure are left out. A page can also call
+`exportImage({ scale })`, which returns the PNG as a `Blob`. Without the
+attribute nothing changes, and the code that makes the image (the
+`@zumer/snapdom` package) is downloaded only when it is first used. See
+[Save the view as an image](https://ebi-webcomponents.github.io/protvista/embed#save-the-view-as-an-image)
+(#392).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

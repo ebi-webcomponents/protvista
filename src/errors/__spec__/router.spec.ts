@@ -267,6 +267,14 @@ describe("the issue's warning table", () => {
       notice: 'none',
       author: true,
     },
+    {
+      severity: 'warning',
+      scope: 'viewer',
+      phase: 'image-export',
+      code: 'image-export-failed',
+      notice: 'viewer',
+      author: true,
+    },
     // A config validation warning carries no code.
     {
       severity: 'warning',

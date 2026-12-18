@@ -14,7 +14,7 @@
  * The stable set of error phases carried on the `protvista-error`
  * event's `detail.phase`. Embedders listen once and `switch` on this.
  *
- * Six phases emit today:
+ * Seven phases emit today:
  *   - `config`          — config validation / parse failure (mount panel),
  *                         or a config that loaded with warnings (event only;
  *                         `detail.severity` is `'warning'`, and each issue,
@@ -39,6 +39,9 @@
  *                         only; the issue carries `code: 'tooltip-field-miss'`
  *                         and `severity: 'warning'`, and `context.fields`
  *                         lists the fields
+ *   - `image-export`    — the "Download image" button could not make the
+ *                         image (top-bar notice + event). `exportImage()`
+ *                         rejects to its caller instead
  *
  * One is reserved for a surface that doesn't exist in the codebase yet;
  * it is declared here so the vocabulary is stable and so that when the
@@ -55,7 +58,8 @@ export type ErrorPhase =
   | 'set-track-data'
   | 'track-data'
   | 'transform-calculate'
-  | 'tooltip-field-miss';
+  | 'tooltip-field-miss'
+  | 'image-export';
 
 /**
  * The `detail.context` payload on the `protvista-error` event. Every

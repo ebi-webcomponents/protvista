@@ -1034,6 +1034,17 @@ export interface ProtvistaRuntimeAPI {
   getConfig(): ProtvistaViewerConfig | undefined;
 
   /**
+   * The viewer as a PNG, without its controls or the 3D structure. Leaves
+   * Customize mode, and waits for the tracks to finish drawing. Rejects when
+   * no tracks are shown yet, when they don't finish, when `scale` is not above
+   * 0, when the image is too large for the browser, or when the viewer is
+   * removed from the page.
+   *
+   * @param opts.scale — image pixels per CSS pixel; 3 when omitted.
+   */
+  exportImage(opts?: { scale?: number }): Promise<Blob>;
+
+  /**
    * Replace the entire viewer configuration at runtime. Triggers a
    * full re-render (components re-registered, theme re-applied, data
    * re-loaded). Resolves once the new config has loaded and applied, so

@@ -46,7 +46,7 @@ This page lists only limitations that have been verified in the code or by a tes
 
 ### Narrow screens and zoom
 
-- **At 320 px wide** (for example 400% zoom on a laptop), the label column beside the tracks is only 64 px wide. The Customize button, the variant filter and long words in labels run past it and are partly covered by the tracks.
+- **At 320 px wide** (for example 400% zoom on a laptop), the label column beside the tracks is only 64 px wide. The Customize and Download image buttons, the variant filter and long words in labels run past it and are partly covered by the tracks.
 - **Variant track axis.** The amino-acid letters on the variant track's left axis are drawn so close to its edge that the widest (such as M and W) lose a sliver of their left side, at any zoom; with wider letter spacing more letters do. Whether they all stay readable has not been checked by eye yet.
 - **Zooming in after the viewer has drawn** leaves its tracks at their old width, so they run past the right edge until the viewer is drawn again (reload the page, or press Run in the playground).
 
