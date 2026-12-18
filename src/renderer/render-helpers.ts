@@ -23,6 +23,7 @@ import type {
   ColorStop,
   RenderingOptions,
 } from '../schema/types.js';
+import { ALPHAMISSENSE_RAMP } from '../schema/score-scales.js';
 import { interpolateRgba, parseCssColor } from './css-color.js';
 
 /**
@@ -53,11 +54,14 @@ const THEME_TO_ATTRS: Readonly<
   // draw it at 0, the certainly-benign colour; at -1 it lands on a
   // transparent stop that no real score (all within 0..1) reaches. The
   // heatmap's colour function leaves that stop out (see PLACEHOLDER_STOPS).
+  // Every other letter's value is a stop of the ramp.
   'alphamissense-ramp': {
     scale:
       '-:-1,B:0,C:0.1132,V:0.2264,S:0.3395,A:0.4527,l:0.5895,h:0.7264,R:0.8632,P:1',
-    colorRange:
-      'transparent:-1,#2166ac:0,#4290bf:0.1132,#8cbcd4:0.2264,#c3d6e0:0.3395,#e2e2e2:0.4527,#edcdba:0.5895,#e99e7c:0.7264,#d15e4b:0.8632,#b2182b:1',
+    colorRange: [
+      'transparent:-1',
+      ...ALPHAMISSENSE_RAMP.map((stop) => `${stop.color}:${stop.value}`),
+    ].join(','),
   },
 };
 
@@ -95,8 +99,8 @@ export function colorScaleToAttrs(
  * than reading the `scale` / `color-range` attributes.
  *
  * Stop resolution matches `colorScaleToAttrs`: explicit `stops` first, then
- * a built-in theme's legacy `colorRange` (so `alphamissense-ramp` keeps the
- * nine-stop ramp the coloured sequence draws), then a theme registered via
+ * a built-in theme's `colorRange` (so `alphamissense-ramp` draws the same
+ * nine-stop ramp as the coloured sequence), then a theme registered via
  * `registerTheme()` through `getTheme`. `undefined` when nothing resolves,
  * so the component keeps its own default colouring.
  *

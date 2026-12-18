@@ -194,13 +194,31 @@ class TestSources(unittest.TestCase):
             attrs = pa.theme_attrs(name)
             self.assertTrue(attrs["scale"] and attrs["colorRange"])
         self.assertEqual(len(pa.registry_theme("ALPHAFOLD_RAMP")), 4)
-        self.assertEqual(len(pa.registry_theme("ALPHAMISSENSE_RAMP")), 3)
+        self.assertEqual(len(pa.registry_theme("ALPHAMISSENSE_RAMP")), 9)
+
+    def test_alphamissense_theme_strings(self):
+        # The strings src/renderer/__spec__/render-helpers.spec.ts pins, so
+        # the script's reading of the source cannot drift from what it builds.
+        self.assertEqual(pa.theme_attrs("alphamissense-ramp"), {
+            "scale": "-:-1,B:0,C:0.1132,V:0.2264,S:0.3395,A:0.4527,l:0.5895,h:0.7264,R:0.8632,P:1",
+            "colorRange": "transparent:-1,#2166ac:0,#4290bf:0.1132,#8cbcd4:0.2264,#c3d6e0:0.3395,"
+                          "#e2e2e2:0.4527,#edcdba:0.5895,#e99e7c:0.7264,#d15e4b:0.8632,#b2182b:1",
+        })
+
+    def test_alphamissense_classes(self):
+        self.assertEqual(pa.alphamissense_classes(),
+                         [("Likely benign", 0.0, 0.34), ("Uncertain", 0.34, 0.564), ("Likely pathogenic", 0.564, 1.0)])
 
     def test_alphamissense_buckets(self):
         self.assertEqual([c for c, _, _ in pa.am_buckets()], list("CVSAlhRP"))
 
     def test_structure_legend(self):
-        self.assertEqual(len(pa.structure_legend()), 7)
+        legend = pa.structure_legend()
+        self.assertEqual(len(legend), 7)
+        self.assertEqual(legend["very-high"], "#0053d6")
+        # As src/__browser__/structure-legend.browser.spec.ts reads them.
+        self.assertEqual([legend[k] for k in ("am-benign", "am-uncertain", "am-pathogenic")],
+                         ["#67a6ca", "#e2e2e2", "#df8468"])
 
     def test_linegraph_colours(self):
         self.assertEqual(pa.linegraph_colours("variant-counts"),
@@ -243,12 +261,10 @@ class TestHeadlineFindings(unittest.TestCase):
     def test_alphafold_sources_agree(self):
         self.assertTrue(results()["alphafold"]["sources_agree"])
 
-    def test_alphamissense_legend_differs_from_model(self):
-        # The structure legend is darker than the 3D model for every class
-        # (accessibility.md, "The AlphaMissense legend"; audit issue #422).
-        for name, swatch, model, d, l_swatch, l_model in results()["alphamissense_legend_vs_model"]:
-            self.assertGreaterEqual(d, pa.HARD, name)
-            self.assertLess(l_swatch, l_model, name)
+    def test_alphamissense_legend_and_theme_match_the_model(self):
+        for name, swatch, model, d, _, _ in results()["alphamissense_legend_vs_model"]:
+            self.assertEqual((swatch, d), (model, 0), name)
+        self.assertTrue(results()["alphamissense_registry_is_drawn"])
 
     def test_feature_colours_below_3_to_1(self):
         low = results()["feature_low_contrast"]

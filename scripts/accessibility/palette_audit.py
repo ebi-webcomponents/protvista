@@ -6,10 +6,13 @@ always describe the tree the script runs in:
 
   * variant consequence colours  -- `scaleColors` in src/filter-config.ts
   * AlphaFold pLDDT              -- `alphafold-ramp` in src/renderer/render-helpers.ts,
-                                    the registry theme and the structure-panel legend
-  * AlphaMissense                -- `alphamissense-ramp` (scale + color-range) in
-                                    render-helpers.ts, the adapter's score buckets,
-                                    the registry theme and the structure-panel legend
+                                    the registry theme (src/schema/score-scales.ts)
+                                    and the structure-panel legend
+  * AlphaMissense                -- the `alphamissense-ramp` stops and the classes in
+                                    src/schema/score-scales.ts (from which the theme,
+                                    the tracks' color-range and the structure-panel
+                                    legend are built), its `scale` in
+                                    render-helpers.ts and the adapter's score buckets
   * feature-type colours         -- the generated table in
                                     docs/src/content/docs/type-and-shape-vocabulary.md,
                                     grouped as src/default-config.yaml groups them.
@@ -280,14 +283,21 @@ def theme_attrs(name: str) -> dict[str, str]:
             raise SystemExit(f"{key} not found for {name!r}")
         return "".join(re.findall(r"'([^']*)'", fm.group(1)))
 
+    # The AlphaMissense stops are not spelled out there: the string is the
+    # transparent placeholder, then one `color:value` per stop of the table.
+    built = re.search(r"colorRange:\s*\[\s*'([^']*)',\s*\.\.\.(\w+)\.map\(", body)
+    if built:
+        stops = [f"{colour}:{value:g}" for value, colour, _ in registry_theme(built.group(2))]
+        return {"scale": field("scale"), "colorRange": ",".join([built.group(1)] + stops)}
     return {"scale": field("scale"), "colorRange": field("colorRange")}
 
 
 def registry_theme(const: str) -> list[tuple[float, str, str]]:
-    src = read("src/schema/registry.ts")
+    """Stops of a built-in theme, as `getTheme` returns them."""
+    src = read("src/schema/score-scales.ts")
     m = re.search(r"const " + const + r"[^=]*=\s*\[(.*?)\];", src, re.S)
     if not m:
-        raise SystemExit(f"{const} not found in registry.ts")
+        raise SystemExit(f"{const} not found in score-scales.ts")
     return [
         (float(v), c, label)
         for v, c, label in re.findall(
@@ -296,13 +306,30 @@ def registry_theme(const: str) -> list[tuple[float, str, str]]:
     ]
 
 
+def alphamissense_classes() -> list[tuple[str, float, float]]:
+    """(name, min, max) of each class, as the legend and the tooltips name it."""
+    src = read("src/schema/score-scales.ts")
+    m = re.search(r"const ALPHAMISSENSE_CLASSES = \[(.*?)\] as const;", src, re.S)
+    if not m:
+        raise SystemExit("ALPHAMISSENSE_CLASSES not found in score-scales.ts")
+    return [
+        (name, float(lo), float(hi))
+        for name, lo, hi in re.findall(r"name: '([^']+)', min: ([\d.]+), max: ([\d.]+)", m.group(1))
+    ]
+
+
 def structure_legend() -> dict[str, str]:
+    """Legend swatches: an `rgb()` literal, or `amSwatch(<class>)`, which is
+    the colour of the AlphaMissense ramp at the centre of that class."""
     src = read("src/protvista-uniprot-structure.ts")
+    stops = [(v, c) for v, c, _ in registry_theme("ALPHAMISSENSE_RAMP")]
+    centres = {name: ramp_at(stops, (lo + hi) / 2) for name, lo, hi in alphamissense_classes()}
     out = {}
-    for name, r, g, b in re.findall(
-        r"\.af-legend--([\w-]+)\s*\{\s*background-color:\s*rgb\((\d+),\s*(\d+),\s*(\d+)\)", src
+    for name, r, g, b, am_name in re.findall(
+        r"\.af-legend--([\w-]+)\s*\{\s*background-color:\s*"
+        r"(?:rgb\((\d+),\s*(\d+),\s*(\d+)\)|\$\{amSwatch\('([^']+)'\)\})", src
     ):
-        out[name] = "#%02x%02x%02x" % (int(r), int(g), int(b))
+        out[name] = centres[am_name] if am_name else "#%02x%02x%02x" % (int(r), int(g), int(b))
     return out
 
 
@@ -681,7 +708,7 @@ def palette_section(title: str, pal: dict[str, str], alpha: float | None, notes:
     return md, data
 
 
-AM_CLASSES = [("likely benign", 0.0, 0.34), ("ambiguous", 0.34, 0.564), ("likely pathogenic", 0.564, 1.0)]
+AM_CLASSES = [(name.lower(), lo, hi) for name, lo, hi in alphamissense_classes()]
 
 AF_NAMES = {"D": "very low (D, < 50)", "L": "low (L, 50–70)", "M": "confident (M, 70–90)", "H": "very high (H, > 90)"}
 
@@ -844,7 +871,7 @@ def audit() -> tuple[dict, list[str]]:
         "| Adjacent-stop minimum ΔE00 | " + " | ".join(f"{adj[v]:.1f}" for v in VISIONS) + " |",
         "| End-to-end ΔE00 | " + " | ".join(f"{ends[v]:.1f}" for v in VISIONS) + " |",
         "",
-        f"Contrast against white across the ambiguous class (0.34–0.564): {min(band_contrasts):.2f}–{max(band_contrasts):.2f}:1. "
+        f"Contrast against white across the uncertain class (0.34–0.564): {min(band_contrasts):.2f}–{max(band_contrasts):.2f}:1. "
         f"Colour at 0.5 `{mid}`: {contrast(mid):.2f}:1.",
         "",
         "Each ramp stop against white: " + ", ".join(f"`{c}` {x:.2f}:1" for (_, c), x in zip(am_stops, stop_contrasts)) + ".",
@@ -852,25 +879,25 @@ def audit() -> tuple[dict, list[str]]:
     ]
     data.update({"adjacent_min": {v: round(x, 1) for v, x in adj.items()},
                  "ends": {v: round(x, 1) for v, x in ends.items()},
-                 "ambiguous_contrast": [round(min(band_contrasts), 2), round(max(band_contrasts), 2)],
+                 "uncertain_contrast": [round(min(band_contrasts), 2), round(max(band_contrasts), 2)],
                  "stop_contrasts": stop_contrasts})
     results["alphamissense_ramp"] = data
 
-    leg_am = {"likely benign": legend.get("am-benign"), "ambiguous": legend.get("am-uncertain"),
-              "likely pathogenic": legend.get("am-pathogenic")}
+    leg_am = [legend[k] for k in ("am-benign", "am-uncertain", "am-pathogenic")]
     md += ["### AlphaMissense: structure-panel legend against the 3D model", "",
            "| Class | Legend swatch | Model colour at class centre | ΔE00 (normal) | L* swatch / model |",
            "|---|---|---|---|---|"]
     leg_rows = []
-    for (n, a, b), (_, sw) in zip(AM_CLASSES, leg_am.items()):
+    for (n, a, b), sw in zip(AM_CLASSES, leg_am):
         model = ramp_at(am_stops, (a + b) / 2)
         leg_rows.append([n, sw, model, round(de(sw, model), 1), round(lab(sw)[0]), round(lab(model)[0])])
         md.append(f"| {n} | `{sw}` | `{model}` | {de(sw, model):.1f} | {lab(sw)[0]:.0f} / {lab(model)[0]:.0f} |")
     reg_am = registry_theme("ALPHAMISSENSE_RAMP")
-    md += ["", "Registry theme `alphamissense-ramp` (returned by `getTheme`, not used for drawing): "
+    md += ["", "Registry theme `alphamissense-ramp` (returned by `getTheme`; the stops the tracks draw): "
            + ", ".join(f"`{c}` at {v:g} ({label})" for v, c, label in reg_am) + ".", ""]
     results["alphamissense_legend_vs_model"] = leg_rows
     results["alphamissense_registry"] = reg_am
+    results["alphamissense_registry_is_drawn"] = [(v, c) for v, c, _ in reg_am] == am_stops
 
     # 4. Feature-type colours by default group.
     vocab = vocabulary()
@@ -1068,7 +1095,7 @@ def doc_claims(r: dict) -> list[tuple]:
                    f"(failed: {', '.join(S['wrong']) or 'none'})", not S["wrong"] and not S["clashes"]))
     c.append(_fact("AlphaMissense: a residue with no score draws nothing (transparent)", S["no_score"] == "transparent"))
     amb = S["no_score_vs"]["A"]
-    c.append(_fact("AlphaMissense: 'no score' against the ambiguous colour is the same under every simulation",
+    c.append(_fact("AlphaMissense: 'no score' against the uncertain colour is the same under every simulation",
                    len({f"{x:.1f}" for x in amb}) == 1))
     c.append(_line(A, S_AM, "transparent placeholder", [f"ΔE00 {amb[0]:.1f} against white under every simulation"]))
 
@@ -1083,7 +1110,7 @@ def doc_claims(r: dict) -> list[tuple]:
     adj = R["adjacent_min"]
     v_min = min(VISIONS, key=lambda v: adj[v])
     c.append(_line(A, S_AM, "closest neighbouring stops", [f"ΔE00 {adj[v_min]:.1f} apart under {VISION_NAMES[v_min]}"]))
-    lo, hi = R["ambiguous_contrast"]
+    lo, hi = R["uncertain_contrast"]
     c.append(_line(A, S_AM, "**Contrast:**", [f"{lo:.2f}–{hi:.2f}:1"]))
     low_stops = sorted(x for x in R["stop_contrasts"] if x < 3)
     c.append(_line(A, WCAG, "| 1.4.11", [f"{word(len(low_stops))} lightest of the {word(len(R['stop_contrasts']))} "
@@ -1091,12 +1118,12 @@ def doc_claims(r: dict) -> list[tuple]:
     c.append(_line(A, SUMMARY, "**Low contrast.**",
                    [f"{word(len(low_stops))} of the {word(len(R['stop_contrasts']))} AlphaMissense ramp stops"]))
     legend = r["alphamissense_legend_vs_model"]
-    for _, sw, model, d, _, _ in legend:
-        c.append(_line(A, S_AM, "**Legend and theme.**", [f"`{sw}` against `{model}`", f"{d:.1f}"]))
-    c.append(_line(A, S_AM, "**Legend and theme.**", [f"`{col}`" for _, col, _ in r["alphamissense_registry"]]))
-    c.append(_line(P, None, "**The AlphaMissense legend**", ["darker colours than the 3D model"]))
-    c.append(_fact("AlphaMissense: every legend swatch is darker than the 3D model and at least ΔE00 "
-                   f"{HARD:g} from it", all(d >= HARD and ls < lm for _, _, _, d, ls, lm in legend)))
+    c.append(_line(A, S_AM, "**Legend and theme.**", [f"`{sw}`" for _, sw, _, _, _, _ in legend]
+                   + [f"the {word(len(r['alphamissense_registry']))} stops drawn"]))
+    c.append(_fact("AlphaMissense: every legend swatch is the 3D model's colour at the centre of its class",
+                   all(d == 0 for _, _, _, d, _, _ in legend)))
+    c.append(_fact("AlphaMissense: the registry theme has the stops the tracks draw",
+                   r["alphamissense_registry_is_drawn"]))
 
     # Feature types.
     F = r["feature_low_contrast"]

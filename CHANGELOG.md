@@ -47,6 +47,18 @@ only if your code reads the letter (`detail.feature.aa` in a `change` event) or
 supplies its own string to such a track. Strings in the old letters draw
 exactly as before, so switch to the new ones to get the right colours (#420).
 
+### Changed: the AlphaMissense legend and theme show the colours drawn
+
+The structure panel's AlphaMissense legend used darker colours than the 3D
+model. Each swatch is now the colour drawn at the middle of its class.
+
+`getTheme('alphamissense-ramp')` also returned colours nothing drew. It now
+returns the nine stops the tracks, the heatmap and the 3D model use, instead of
+three. The labels are the legend's names: "Likely benign", "Uncertain" and
+"Likely pathogenic" instead of "Benign", "Ambiguous" and "Pathogenic". Several
+stops share a label, so if you build a legend from this theme, group the stops
+by label. What the tracks draw does not change (#422).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry

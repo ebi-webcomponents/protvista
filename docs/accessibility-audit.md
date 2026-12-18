@@ -145,30 +145,30 @@ The default config draws AlphaMissense three ways: the average-pathogenicity col
 | `C` | 0–0.1132 | likely benign | `#4290bf` | `#4290bf` | 3.52:1 |
 | `V` | 0.1132–0.2264 | likely benign | `#8cbcd4` | `#8cbcd4` | 2.05:1 |
 | `S` | 0.2264–0.3395 | likely benign | `#c3d6e0` | `#c3d6e0` | 1.50:1 |
-| `A` | 0.3395–0.4527 | ambiguous (from 0.34) | `#e2e2e2` | `#e2e2e2` | 1.30:1 |
-| `l` | 0.4527–0.5895 | ambiguous, then likely pathogenic from 0.564 | `#edcdba` | `#edcdba` | 1.50:1 |
+| `A` | 0.3395–0.4527 | uncertain (from 0.34) | `#e2e2e2` | `#e2e2e2` | 1.30:1 |
+| `l` | 0.4527–0.5895 | uncertain, then likely pathogenic above 0.564 | `#edcdba` | `#edcdba` | 1.50:1 |
 | `h` | 0.5895–0.7264 | likely pathogenic | `#e99e7c` | `#e99e7c` | 2.18:1 |
 | `R` | 0.7264–0.8632 | likely pathogenic | `#d15e4b` | `#d15e4b` | 3.88:1 |
 | `P` | 0.8632–1 | likely pathogenic | `#b2182b` | `#b2182b` | 6.87:1 |
 | `-` | no score | — | transparent | transparent | nothing drawn |
 
 - Each of the eight score buckets is drawn in its own colour. Until #420 was fixed, three were drawn in another bucket's colour, because their letters differed from another bucket's only in case.
-- The transparent placeholder works as intended: a residue with no score draws nothing. It is close to the ambiguous colour `#e2e2e2` (ΔE00 6.1 against white under every simulation, since both are grey), so "no score" and "ambiguous" are hard to tell apart.
+- The transparent placeholder works as intended: a residue with no score draws nothing. It is close to the uncertain colour `#e2e2e2` (ΔE00 6.1 against white under every simulation, since both are grey), so "no score" and "uncertain" are hard to tell apart.
 
-**Heatmap and 3D model.** Both use the nine-stop ramp from `#2166ac` to `#b2182b` continuously; the heatmap leaves out the transparent placeholder stop. Sampled at the centre of each AlphaMissense class:
+**Heatmap and 3D model.** Both use the nine-stop ramp from `#2166ac` to `#b2182b` continuously; the heatmap leaves out the transparent placeholder stop. Sampled at the centre of each AlphaMissense class (this report calls the middle one "uncertain", as ProtVista does; AlphaMissense's own name for it is "ambiguous"):
 
 | Class centre | Colour | vs white |
 |---|---|---|
 | Likely benign (0.170) | `#67a6ca` | **2.66:1** |
-| Ambiguous (0.452) | `#e2e2e2` | **1.30:1** |
+| Uncertain (0.452) | `#e2e2e2` | **1.30:1** |
 | Likely pathogenic (0.782) | `#df8468` | **2.75:1** |
 
-- **Pairs that become hard to tell apart:** none between classes; the closest is benign and ambiguous under protanopia (ΔE00 21.4). The closest neighbouring stops are ΔE00 6.4 apart under protanopia and 11.5 under tritanopia, which suits a continuous scale.
-- **Contrast:** the whole ambiguous class is 1.30–1.50:1 against white, so it reads as "no data".
+- **Pairs that become hard to tell apart:** none between classes; the closest is benign and uncertain under protanopia (ΔE00 21.4). The closest neighbouring stops are ΔE00 6.4 apart under protanopia and 11.5 under tritanopia, which suits a continuous scale.
+- **Contrast:** the whole uncertain class is 1.30–1.50:1 against white, so it reads as "no data".
 
-**Legend and theme.** The structure panel's legend swatches do not match the 3D model: benign `#3d5493` against `#67a6ca` drawn (ΔE00 31.1), ambiguous `#a8a9ad` against `#e2e2e2` (14.5), pathogenic `#9a131a` against `#df8468` (32.4). The registry theme `alphamissense-ramp` that `getTheme()` returns (`#3457b9`, `#d7d7d7`, `#ca1615`) is not used for drawing (#422).
+**Legend and theme.** The structure panel's legend swatches are the 3D model's own colours at the centre of each class: `#67a6ca`, `#e2e2e2` and `#df8468`. The registry theme `alphamissense-ramp` that `getTheme()` returns has the nine stops drawn. Both are built from the table the tracks draw from (`src/schema/score-scales.ts`), and a unit test compares it with the copy in `nightingale-structure`. The uncertain swatch is as light as the colour it stands for (1.30:1 against white).
 
-**Besides colour:** the tooltip gives the score as a number ("Pathogenicity score") but not the class name, and opens only with a pointer click. The tracks have no legend; the structure panel's legend has text bands but the swatches do not match the model.
+**Besides colour:** the tooltip gives the score as a number ("Pathogenicity score") but not the class name, and opens only with a pointer click. The tracks have no legend; the structure panel's legend has text bands.
 
 #### Feature-type colours
 
@@ -239,7 +239,7 @@ Filed on 31 October 2026. #426–#433 come from the automated browser checks; ea
 - **[#419](https://github.com/ebi-webcomponents/protvista/issues/419).** Viewer: add zoom and pan controls that work with a keyboard and a single click (2.1.1, 2.5.7).
 - **[#420](https://github.com/ebi-webcomponents/protvista/issues/420).** Fixed. AlphaMissense coloured sequence: three score buckets were drawn in another bucket's colour because Nightingale upper-cases the scale letters; the most benign residues were drawn likely-pathogenic salmon.
 - **[#421](https://github.com/ebi-webcomponents/protvista/issues/421).** Score tooltips: add the class name ("Very high", "Likely pathogenic") to the pLDDT and AlphaMissense score (1.4.1).
-- **[#422](https://github.com/ebi-webcomponents/protvista/issues/422).** AlphaMissense: make the structure legend and the registry theme use the colours the track, heatmap and 3D model actually draw.
+- **[#422](https://github.com/ebi-webcomponents/protvista/issues/422).** Fixed. AlphaMissense: the structure legend and the registry theme now use the colours the track, heatmap and 3D model draw.
 - **[#423](https://github.com/ebi-webcomponents/protvista/issues/423).** Feature-type default colours: report the within-group collisions and the 14 colours below 3:1 to Nightingale, and decide whether ProtVista overrides the worst pairs (1.4.1, 1.4.11).
 - **[#424](https://github.com/ebi-webcomponents/protvista/issues/424).** `nightingale-filter`: remove the focusable `<label>` without a focus indicator (2.4.7), upstream.
 - **[#425](https://github.com/ebi-webcomponents/protvista/issues/425).** Playground: give the panel splitter a single-pointer alternative to dragging (2.5.7), and a target at least 24 px wide (it is 8 px; 2.5.8).

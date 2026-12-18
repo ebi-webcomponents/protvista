@@ -5,6 +5,7 @@ import {
   type TemplateResult,
   type PropertyValues,
   css,
+  unsafeCSS,
   nothing,
 } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -24,6 +25,11 @@ import loaderStyles from './styles/loader-styles.js';
 import { injectStyleOnce, installTokenDefaults } from './styles/inject.js';
 import { warnLostProperties } from './lost-properties.js';
 import { mergeVariables, substituteTemplate } from './schema/variables.js';
+import {
+  ALPHAMISSENSE_CLASSES,
+  type AlphaMissenseClass,
+} from './schema/score-scales.js';
+import { colorScaleToColorFn } from './renderer/render-helpers.js';
 
 /**
  * The URL templates the panel requests, by the property that overrides each
@@ -357,10 +363,9 @@ const process3DBeaconsData = (
   );
 };
 
-// The legend swatch colours mirror the AlphaFold pLDDT / AlphaMissense
-// pathogenicity ramps used by the track rendering — they are data
-// encodings, not themable UI, so they live as fixed values in classed
-// rules (see `cssStyle`) rather than `--protvista-*` tokens. Classing
+// The legend swatches show the colours the 3D model and the tracks draw.
+// Those are data encodings, not themable UI, so they live as fixed values in
+// classed rules (see `cssStyle`) rather than `--protvista-*` tokens. Classing
 // them (instead of inline `style=`) keeps the template CSP-clean.
 const AFMetaInfo = html`
   <strong>Model Confidence:</strong>
@@ -388,20 +393,22 @@ const AFMetaInfo = html`
   </p>
 `;
 
+const [AM_BENIGN, AM_UNCERTAIN, AM_PATHOGENIC] = ALPHAMISSENSE_CLASSES;
+
 const AMMetaInfo = html`
   <strong>Model Pathogenicity:</strong>
   <ul class="no-bullet">
     <li>
       <span class="af-legend af-legend--am-pathogenic"></span>
-      Likely pathogenic (score > 0.564)
+      ${AM_PATHOGENIC.name} (score > ${AM_PATHOGENIC.min})
     </li>
     <li>
       <span class="af-legend af-legend--am-uncertain"></span>
-      Uncertain (0.564 >= score >= 0.34)
+      ${AM_UNCERTAIN.name} (${AM_UNCERTAIN.max} >= score >= ${AM_UNCERTAIN.min})
     </li>
     <li>
       <span class="af-legend af-legend--am-benign"></span>
-      Likely benign (score < 0.34)
+      ${AM_BENIGN.name} (score < ${AM_BENIGN.max})
     </li>
   </ul>
   <p class="small">
@@ -410,6 +417,14 @@ const AMMetaInfo = html`
     position.
   </p>
 `;
+
+const amColor = colorScaleToColorFn({ theme: 'alphamissense-ramp' })!;
+
+/** The colour drawn at the centre of an AlphaMissense class. */
+const amSwatch = (name: AlphaMissenseClass) => {
+  const { min, max } = ALPHAMISSENSE_CLASSES.find((c) => c.name === name)!;
+  return unsafeCSS(amColor((min + max) / 2));
+};
 
 // These links are rendered as datatable cell content, i.e. inside the
 // datatable's shadow root — so their layout is styled by the datatable's
@@ -986,9 +1001,10 @@ class ProtvistaUniprotStructure extends LitElement {
       height: 16px;
     }
 
-    /* Legend swatch colours: fixed data encodings mirroring the
-         AlphaFold pLDDT / AlphaMissense pathogenicity ramps (not themable
-         UI). Classed here rather than set via inline style= on the span. */
+    /* Legend swatch colours: fixed data encodings, the colours drawn on the
+         model and the tracks (not themable UI). AlphaMissense is a continuous
+         ramp, so each of its swatches is the colour at the class's centre.
+         Classed here rather than set via inline style= on the span. */
     .protvista-uniprot-structure__meta .af-legend--very-high {
       background-color: rgb(0, 83, 214);
     }
@@ -1002,13 +1018,13 @@ class ProtvistaUniprotStructure extends LitElement {
       background-color: rgb(255, 125, 69);
     }
     .protvista-uniprot-structure__meta .af-legend--am-pathogenic {
-      background-color: rgb(154, 19, 26);
+      background-color: ${amSwatch('Likely pathogenic')};
     }
     .protvista-uniprot-structure__meta .af-legend--am-uncertain {
-      background-color: rgb(168, 169, 173);
+      background-color: ${amSwatch('Uncertain')};
     }
     .protvista-uniprot-structure__meta .af-legend--am-benign {
-      background-color: rgb(61, 84, 147);
+      background-color: ${amSwatch('Likely benign')};
     }
 
     .am-disabled * {

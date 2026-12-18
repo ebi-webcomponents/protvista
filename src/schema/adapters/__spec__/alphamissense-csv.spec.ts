@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { alphamissensePathogenicityAdapter } from '../alphamissense-pathogenicity-adapter.js';
 import { alphamissenseHeatmapAdapter } from '../alphamissense-heatmap-adapter.js';
+import { ALPHAMISSENSE_RAMP } from '../../score-scales.js';
 
 const SEQUENCE = 'MAK';
 const AM_URL =
@@ -37,6 +38,16 @@ describe('alphamissense-average-csv adapter', () => {
     )) as string;
     expect(codes).toBe('CVSAlhRP');
     expect(new Set(codes.toUpperCase()).size).toBe(averages.length);
+  });
+
+  it('starts each score range at a stop of the colour ramp', async () => {
+    const at = ALPHAMISSENSE_RAMP.map((stop) => stop.value);
+    const below = at.slice(1).map((value) => value - 1e-9);
+    stubCSV([...at, ...below].map((score, i) => `A${i + 1}V,${score},Amb`));
+    expect(await alphamissensePathogenicityAdapter(prediction, protein)).toBe(
+      // The last range also holds its upper limit, 1.
+      'CVSAlhRPP' + 'CVSAlhRP'
+    );
   });
 
   it('skips a malformed row instead of throwing', async () => {

@@ -28,8 +28,7 @@ This page lists only limitations that have been verified in the code or by a tes
 
 - **Variants.** Each variant is a dot whose colour gives its class: red pathogenic, green benign, blue predicted, teal uncertain. Every dot is the same circle. With red–green colour blindness, pathogenic and benign dots differ only in lightness, so it is hard to tell which is which. Benign, predicted and uncertain dots have less than 3:1 contrast with the white background.
 - **AlphaFold confidence.** Three of the four colours (orange, yellow, light blue) have less than 3:1 contrast with white.
-- **AlphaMissense.** The light middle of the scale (ambiguous scores) is close to white, and a residue with no score is drawn as white, so the two are hard to tell apart.
-- **The AlphaMissense legend** in the structure panel uses darker colours than the 3D model shows.
+- **AlphaMissense.** The light middle of the scale (uncertain scores) is close to white, and a residue with no score is drawn as white, so the two are hard to tell apart.
 - **Collapsed groups.** A collapsed group draws all its feature types in one track, and some default colours are almost the same: for example metal binding and DNA binding in Sites, and motif and zinc finger in Domains for people with protanopia. As drawn, 14 of the 45 default feature colours have less than 3:1 contrast with white.
 - **InterPro domains** get their colour from a hash of the entry, so two domains on one protein can look alike; nearly half the possible colours have less than 3:1 contrast with white.
 - **Count graphs.** The grey line of the variant and RNA editing count graphs has 2.35:1 contrast with white. In the variant graph only colour tells the grey line (all variants) from the red one (disease-causing).
