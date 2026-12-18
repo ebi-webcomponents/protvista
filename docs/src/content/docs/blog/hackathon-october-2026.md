@@ -215,7 +215,7 @@ Participants asked for two things that we will look at next:
 
 ## Get involved
 
-You don't need to have been at the hackathon. Nine of the `good first issue`
+You don't need to have been at the hackathon. Some of the `good first issue`
 tasks filed for it are still
 [open](https://github.com/ebi-webcomponents/protvista/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20created%3A2026-10-06),
 and each says which files to look at. Start with
