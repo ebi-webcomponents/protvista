@@ -260,8 +260,14 @@ function mountEl(props: Partial<El>): El {
   return el;
 }
 
-afterEach(() => {
-  for (const el of appended.splice(0)) el.remove();
+afterEach(async () => {
+  const els = appended.splice(0);
+  for (const el of els) el.remove();
+  // A load still in flight calls frame() later, which throws once jsdom's window is torn down.
+  for (let i = 0; i < 5; i += 1) {
+    await Promise.all(els.map((el) => (el as Partial<El>).updateComplete));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
