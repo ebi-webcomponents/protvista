@@ -1,0 +1,22 @@
+# pnpm settings file. Not a monorepo: pnpm 11 and later read their configuration
+# from here rather than from a "pnpm" field in package.json, so this file exists
+# even though there is only one package.
+
+# pnpm blocks dependency install and postinstall scripts unless they are
+# allowed here, and fails the install until each one has an answer. A build
+# script runs third-party code at install time.
+allowBuilds:
+  # Required. esbuild's postinstall places the platform binary; without it
+  # vite and vitest do not start.
+  esbuild: true
+
+  # Optional native canvas for jsdom. The tests pass without it, and building
+  # it needs node-gyp and system libraries.
+  canvas: false
+
+  # Headless WebGL bindings reached through the structure viewer's dependency
+  # tree. A native build the tests do not use.
+  gl: false
+
+  # Install-time telemetry ping. Nothing depends on it running.
+  '@scarf/scarf': false
