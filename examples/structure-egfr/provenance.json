@@ -6,9 +6,9 @@
     "gene": "EGFR",
     "organism": "Homo sapiens (Human)",
     "url": "https://rest.uniprot.org/uniprotkb/P00533.json?fields=sequence,ft_binding,ft_act_site",
-    "uniprotRelease": "2026_03",
-    "uniprotReleaseDate": "02-September-2026",
-    "retrieved": "2026-10-29T16:05:55.000Z",
+    "uniprotRelease": "2026_04",
+    "uniprotReleaseDate": "04-November-2026",
+    "retrieved": "2026-12-21T10:40:58.000Z",
     "length": 1210,
     "sequenceSha256": "dbb4583267ad40a7dfd854ee3c44ce4be38e137d0570e3eb76cf1854a74e7246",
     "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); attribution: The UniProt Consortium, UniProtKB"
@@ -16,7 +16,7 @@
   "source": {
     "name": "PDBe-KB (Protein Data Bank in Europe - Knowledge Base)",
     "url": "https://www.ebi.ac.uk/pdbe/graph-api/uniprot/ligand_sites/P00533",
-    "retrieved": "2026-10-29T16:05:56.000Z",
+    "retrieved": "2026-12-21T10:41:03.000Z",
     "licence": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)"
   },
   "mapping": {
@@ -81,7 +81,7 @@
     "last": 1002
   },
   "outputs": {
-    "drug-contacts.csv": "9d529b1cc142685c48317f6b82dcf372e41d55fd89dac3eb1e38500faf5520b8"
+    "drug-contacts.csv": "4362157230b3dd9558bd2bb346e62dd39eeee64adbddbbe4eb8df9ca497a72ad"
   },
   "citations": [
     "Varadi M et al. PDBe-KB: a community-driven resource for structural and functional annotations. Protein Sci 2022;31(10):e4439. doi:10.1002/pro.4439",

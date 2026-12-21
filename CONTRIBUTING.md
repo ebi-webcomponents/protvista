@@ -345,6 +345,48 @@ drift. If you change the source, regenerate and commit the result:
 
 The failing spec names the command to run.
 
+### Sample data from live APIs
+
+`examples/conservation/` and `examples/structure-egfr/` hold real data built by
+`scripts/conservation/build.mjs` and `scripts/structure-egfr/build.mjs` from
+InterPro, UniProt and PDBe-KB. The **Sample data drift** workflow
+(`.github/workflows/sample-data-drift.yml`) runs both with `--check` every
+Monday. It never gates a pull request. When it fails, the upstream data has
+moved on, not the code. Expect that after each UniProt or InterPro release,
+about every eight weeks.
+
+**Refresh routine.** When the drift check first fails:
+
+1. Open an issue (or reuse an open one) and link the failing run.
+2. Within two weeks, regenerate both data sets:
+
+   ```bash
+   node scripts/conservation/build.mjs
+   node scripts/structure-egfr/build.mjs
+   ```
+
+   Each rewrites its files in `examples/<name>/` and the served copies in
+   `docs/public/sample-data/<name>/`.
+3. Review the diff. Update any text that quotes the data: each example's
+   `PROVENANCE.md` and `config.yaml`, the preset descriptions in
+   `src/playground/presets.ts`, and the specs that check values
+   (`src/__spec__/examples.spec.ts`,
+   `src/__browser__/playground-presets.browser.spec.ts`). Searching for an old
+   value, such as the previous release number, finds them. Update the golden
+   snapshot with
+   `pnpm vitest run --project unit src/__spec__/golden-resolution.spec.ts -u`
+   and check that only the data changed.
+4. Check that both scripts pass with `--check` and that `pnpm test:unit`
+   passes, then open the pull request.
+5. After the merge, run the workflow by hand (**Actions → Sample data drift →
+   Run workflow**) and check that it is green.
+
+**After the RSMF grant ends,** refresh once a quarter rather than on every
+release: in January, April, July and October. At the same time, change the
+workflow's `schedule` from weekly to `0 6 1 1,4,7,10 *` (06:00 UTC on the
+first of those months). A check that fails every week stops being read; one
+that runs four times a year and fails means a refresh is due.
+
 ### Changelog
 
 Add an entry for any change a user of the viewer or a config author would

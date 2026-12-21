@@ -250,7 +250,7 @@ describe('playground presets: conservation, your own sequence and small proteins
     });
     expect(line).toHaveLength(1);
     expect(line[0].values).toHaveLength(46);
-    expect(line[0].values[0]).toEqual({ position: 4, value: 0.606 });
+    expect(line[0].values[0]).toEqual({ position: 4, value: 0.578 });
     await vi.waitFor(() =>
       expect(records('conserved_sites-conserved_sites')).toHaveLength(6)
     );
@@ -408,7 +408,7 @@ describe('playground presets: conservation, your own sequence and small proteins
     const starts = (key: string) =>
       (records(key) as Feature[]).map((f) => Number(f.start));
     expect(starts('conserved_sites-conserved_sites')).toEqual([
-      6, 9, 13, 37, 39, 42,
+      6, 9, 13, 39, 42, 49,
     ]);
     expect(starts('binding_sites-binding_sites')).toEqual([6, 9, 39, 42]);
     // The line runs from residue 4 to 49 with no gaps.
@@ -425,8 +425,8 @@ describe('playground presets: conservation, your own sequence and small proteins
     const why =
       'At or above the 90th percentile of the scored residues in Pfam PF00301';
     for (const [at, score] of [
-      [6, '0.877'],
-      [37, '0.759'],
+      [6, '0.852'],
+      [49, '0.743'],
     ] as const) {
       expect(
         clickFeature(

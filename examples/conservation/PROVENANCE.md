@@ -16,16 +16,16 @@ hand: `scripts/conservation/score.spec.mjs` checks their sha256 values against
 
 ## Sources
 
-| Input                                                                               | Where from                                                                         | Release                                                 | sha256                                                                       |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Pfam PF00301.26 full alignment (5,852 sequences, 47 match columns, 1,359,376 bytes) | `https://www.ebi.ac.uk/interpro/api/entry/pfam/PF00301/?annotation=alignment:full` | Pfam 38.2 (2026-03-26), via InterPro 110.0 (2026-09-03) | `4a403d12c114c17c673bbeaf5d05f8c9475e72280a9e19529fa49bf2e9483eae`           |
-| P24297 sequence and binding sites                                                   | `https://rest.uniprot.org/uniprotkb/P24297.json?fields=sequence,ft_binding`        | UniProt 2026_03 (02-September-2026)                     | sequence: `f284edff601ec4d1716545f70d93996a220dd6f405a79268dc999b082fac3385` |
+| Input                                                                                | Where from                                                                         | Release                                                 | sha256                                                                       |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Pfam PF00301.26 full alignment (11,307 sequences, 47 match columns, 2,821,899 bytes) | `https://www.ebi.ac.uk/interpro/api/entry/pfam/PF00301/?annotation=alignment:full` | Pfam 39.0 (2026-10-01), via InterPro 111.0 (2026-11-05) | `489228522890594166a2c3b51977274efa15ef31b32682c6ee33934cac2cf053`           |
+| P24297 sequence and binding sites                                                    | `https://rest.uniprot.org/uniprotkb/P24297.json?fields=sequence,ft_binding`        | UniProt 2026_04 (04-November-2026)                      | sequence: `f284edff601ec4d1716545f70d93996a220dd6f405a79268dc999b082fac3385` |
 
-Both were retrieved on 2026-10-05. The release numbers come from
+Both were retrieved on 2026-12-21. The release numbers come from
 `https://www.ebi.ac.uk/interpro/api/` and from UniProt's `X-UniProt-Release`
 header.
 
-The full alignment is **not** committed, because it is 1.36 MB. InterPro only
+The full alignment is **not** committed, because it is 2.82 MB. InterPro only
 serves the current Pfam release, so the sha256 above is what identifies the
 input.
 
@@ -84,8 +84,8 @@ smoothing.
     merged into runs.
   - This is "at or above the 90th percentile". It is not "the top 10%": with
     distinct scores the rule keeps n − ⌊0.9 × (n − 1)⌋ residues, which here is
-    6 of 46 (13%). No tie is involved; the sixth, W37 (0.759), is the threshold
-    itself.
+    6 of 46 (13%). No tie is involved; the sixth, F49 (0.743), is the threshold
+    itself, and W37 (0.740) falls just below it.
   - The rule is applied to the published 3 dp values, so `conserved-sites.csv`
     can be re-derived exactly from `conservation.csv`.
 
@@ -96,14 +96,14 @@ cysteines 6, 9, 39 and 42. They are the **top four** of the 46 scored residues.
 
 | Residue    | Score | Rank |
 | ---------- | ----- | ---- |
-| C6         | 0.877 | 1    |
-| C39        | 0.862 | 2    |
-| C42        | 0.844 | 3    |
-| C9         | 0.821 | 4    |
-| Y13 (next) | 0.781 | 5    |
+| C6         | 0.852 | 1    |
+| C39        | 0.846 | 2    |
+| C42        | 0.823 | 3    |
+| C9         | 0.808 | 4    |
+| Y13 (next) | 0.776 | 5    |
 
-The six most conserved residues are C6, C9, Y13, W37, C39 and C42. They make
-up the aromatic and iron-binding core of the fold.
+The six most conserved residues are C6, C9, Y13, C39, C42 and F49: the four
+iron-binding cysteines and two aromatic residues of the fold's core.
 
 ## Reading the numbers
 
@@ -164,7 +164,7 @@ The unit tests (`scripts/conservation/score.spec.mjs`) run offline on
   Universal".
 - **UniProt data** (P24297's sequence and binding sites) are available under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution: The
-  UniProt Consortium, UniProtKB entry P24297 (release 2026_03),
+  UniProt Consortium, UniProtKB entry P24297 (release 2026_04),
   <https://www.uniprot.org/uniprotkb/P24297>.
 - **The BLOSUM62 background values** are taken from Capra & Singh's published
   distribution file, as numbers only, and cited below.
