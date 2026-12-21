@@ -1,6 +1,6 @@
 # Contributing to ProtVista
 
-> **Contributing to v5, or here for the hackathon?** This file describes the 4.x line on `main`. New work happens on **`next`**: follow [`next`'s CONTRIBUTING.md](https://github.com/ebi-webcomponents/protvista/blob/next/CONTRIBUTING.md), which explains how to fork with `next`, set up (pnpm, Node 24, Windows notes) and open your pull request against `next`.
+> **Contributing to v5?** This file describes the 4.x line, on the `v4` branch, which takes maintenance fixes only. New work happens on **`main`**: follow [`main`'s CONTRIBUTING.md](https://github.com/ebi-webcomponents/protvista/blob/main/CONTRIBUTING.md) and open your pull request against `main`.
 
 Thank you for your interest in contributing to ProtVista! This document provides guidelines for contributing to the project.
 
@@ -57,7 +57,7 @@ All repository interactions and project events are expected to follow our [Code 
 
 ### Development Workflow
 
-1. Create a new branch from `main`.
+1. Create a new branch from `v4`.
 2. Make your changes.
 3. Write/update tests as needed.
 4. Ensure all tests pass: `pnpm test`.
@@ -73,7 +73,7 @@ All repository interactions and project events are expected to follow our [Code 
 ## Submitting a Pull Request
 
 1. Push your branch to your fork.
-2. Open a PR against the `main` branch.
+2. Open a PR against the `v4` branch.
 3. Fill out the PR template completely.
 4. Link any related issues.
 5. Address review feedback.

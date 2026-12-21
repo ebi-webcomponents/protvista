@@ -53,7 +53,7 @@ git add bench/baselines/summary-${SHA}.md bench/baselines/bundle-size-${SHA}.jso
 git commit -m "Benchmarks: baseline at ${SHA}"
 ```
 
-To capture a baseline against an **older** commit (e.g., `main` immediately before a merge), use a worktree so your working checkout stays untouched:
+To capture a baseline against an **older** commit (e.g., `v4` immediately before a merge), use a worktree so your working checkout stays untouched:
 
 ```bash
 git worktree add ../protvista-baseline <commit-sha>
