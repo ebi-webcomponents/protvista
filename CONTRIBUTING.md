@@ -17,7 +17,7 @@ All repository interactions and project events are expected to follow our [Code 
 ### Prerequisites
 
 - Node.js (version specified in `.nvmrc` or `package.json`)
-- Yarn v1
+- pnpm, in the version the `packageManager` field of `package.json` names (`corepack enable` installs it)
 
 ### Development Setup
 
@@ -31,19 +31,19 @@ All repository interactions and project events are expected to follow our [Code 
 2. Install dependencies:
 
    ```bash
-   yarn install
+   pnpm install
    ```
 
 3. Run the development server:
 
    ```bash
-   yarn start
+   pnpm start
    ```
 
 4. Run tests:
 
    ```bash
-   yarn test
+   pnpm test
    ```
 
 ## Making Changes
@@ -60,7 +60,7 @@ All repository interactions and project events are expected to follow our [Code 
 1. Create a new branch from `main`.
 2. Make your changes.
 3. Write/update tests as needed.
-4. Ensure all tests pass: `yarn test`.
+4. Ensure all tests pass: `pnpm test`.
 5. Update documentation if applicable.
 6. Commit your changes with clear, descriptive messages.
 
@@ -94,9 +94,9 @@ Before submitting, ensure:
 ### Running Tests
 
 ```bash
-yarn test          # Run all tests
-yarn test:watch    # Run tests in watch mode
-yarn test:coverage # Generate coverage report
+pnpm test          # Run all tests
+pnpm test:watch    # Run tests in watch mode
+pnpm test:coverage # Generate coverage report
 ```
 
 ### Writing Tests
@@ -108,19 +108,19 @@ yarn test:coverage # Generate coverage report
 
 ## Hooks and feedback loop
 
-The repository ships local git hooks that mirror the checks CI runs, so failures show up before you push rather than after. The hooks install automatically when you run `yarn install` (via the `prepare` script in `package.json`); no separate setup step is required.
+The repository ships local git hooks that mirror the checks CI runs, so failures show up before you push rather than after. The hooks install automatically when you run `pnpm install` (via the `prepare` script in `package.json`); no separate setup step is required.
 
 There are three tiers, ordered from fast to thorough:
 
 | Tier       | When it runs       | What it does                                                                                           |
 | ---------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | Pre-commit | Every `git commit` | `lint-staged` — ESLint `--fix` and Prettier `--write` on staged files only. Sub-second on small diffs. |
-| Pre-push   | Every `git push`   | `yarn test` — lint, type check, and unit tests across the whole tree. The same checks CI runs.         |
-| CI         | Every push and PR  | The pre-push checks plus a coverage threshold check (`yarn test:coverage`).                            |
+| Pre-push   | Every `git push`   | `pnpm test` — lint, type check, and unit tests across the whole tree. The same checks CI runs.         |
+| CI         | Every push and PR  | The pre-push checks plus a coverage threshold check (`pnpm test:coverage`).                            |
 
 The hooks are not gatekeepers — CI is. If a hook is incorrectly blocking a legitimate push (mid-rebase, work-in-progress on a side branch, etc.), use `git push --no-verify` to bypass. CI will still run the full set when the change reaches a PR.
 
-If a hook is gating a legitimate change for an unclear reason, run the underlying command directly to see the full output: `yarn lint-staged` for pre-commit, `yarn test` for pre-push. The hooks themselves are short shell scripts in `.husky/` — open them if you need to inspect what's running.
+If a hook is gating a legitimate change for an unclear reason, run the underlying command directly to see the full output: `pnpm exec lint-staged` for pre-commit, `pnpm test` for pre-push. The hooks themselves are short shell scripts in `.husky/` — open them if you need to inspect what's running.
 
 Coverage thresholds live in `vite.config.mjs` under `test.coverage.thresholds`. They follow a ratchet pattern: thresholds are seeded at the current baseline so coverage can only go up. If a refactor genuinely needs to drop coverage (e.g., removing tested code), update the thresholds in the same change.
 

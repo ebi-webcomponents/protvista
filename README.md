@@ -90,8 +90,8 @@ You can then use it like this:
 Run:
 
 ```bash
-yarn install
-yarn start
+pnpm install
+pnpm start
 ```
 
 to install dependencies and start the local development server.
@@ -102,31 +102,31 @@ Tests run under [Vitest](https://vitest.dev/) with a `jsdom` DOM environment. Al
 
 ```bash
 # Run the full pipeline (lint + types + unit)
-yarn test
+pnpm test
 
 # Unit tests only (CI-friendly, non-zero exit on failure)
-yarn test:unit
+pnpm test:unit
 
 # Watch mode
-yarn test:watch
+pnpm test:watch
 
 # Coverage (writes text + html + lcov to ./coverage/)
-yarn test:coverage
+pnpm test:coverage
 ```
 
-Coverage output is for local use only and is not committed. Open `coverage/index.html` after `yarn test:coverage` to inspect.
+Coverage output is for local use only and is not committed. Open `coverage/index.html` after `pnpm test:coverage` to inspect.
 
 ### Continuous integration
 
-Every push and pull request runs the same checks as `yarn test` via [`.github/workflows/test-and-deploy.yml`](./.github/workflows/test-and-deploy.yml): `yarn test:lint`, `yarn test:types`, `yarn test:unit`, plus `yarn test:coverage` against the thresholds defined in `vite.config.mjs`. All steps run under Node 24 on `ubuntu-latest`. A separate `build` job runs `yarn build` (and, on `main`, `yarn build:demo`) and deploys the demo to GitHub Pages.
+Every push and pull request runs the same checks as `pnpm test` via [`.github/workflows/test-and-deploy.yml`](./.github/workflows/test-and-deploy.yml): `pnpm test:lint`, `pnpm test:types`, `pnpm test:unit`, plus `pnpm test:coverage` against the thresholds defined in `vite.config.mjs`. All steps run under Node 24 on `ubuntu-latest`. A separate `build` job runs `pnpm build` (and, on `main`, `pnpm build:demo`) and deploys the demo to GitHub Pages.
 
 ### Coverage
 
-Coverage thresholds live in [`vite.config.mjs`](./vite.config.mjs) under `test.coverage.thresholds` and follow a ratchet pattern — they only ever go up. CI fails if a change drops coverage below the recorded threshold. Run `yarn test:coverage` locally to see the current numbers, or `yarn test:coverage:ratchet` to lift the thresholds to match the latest run (commit the resulting `vite.config.mjs` change in the same PR as the coverage improvement).
+Coverage thresholds live in [`vite.config.mjs`](./vite.config.mjs) under `test.coverage.thresholds` and follow a ratchet pattern — they only ever go up. CI fails if a change drops coverage below the recorded threshold. Run `pnpm test:coverage` locally to see the current numbers, or `pnpm test:coverage:ratchet` to lift the thresholds to match the latest run (commit the resulting `vite.config.mjs` change in the same PR as the coverage improvement).
 
 ## Performance benchmarks
 
-A `bench/` workflow captures repeatable performance baselines for the demo across three layers: library bundle size, Lighthouse CI against a fixed set of UniProt scenarios, and DOM-observed custom milestones (`fetch-and-parse`, `render`, `total`). Run `yarn bench` to produce `bench/results/summary.md`. Reference snapshots live under `bench/baselines/` and are committed; per-run output is gitignored.
+A `bench/` workflow captures repeatable performance baselines for the demo across three layers: library bundle size, Lighthouse CI against a fixed set of UniProt scenarios, and DOM-observed custom milestones (`fetch-and-parse`, `render`, `total`). Run `pnpm bench` to produce `bench/results/summary.md`. Reference snapshots live under `bench/baselines/` and are committed; per-run output is gitignored.
 
 See [`bench/README.md`](./bench/README.md) for scenarios, capture procedure, and methodology notes.
 
@@ -176,9 +176,9 @@ detail: {
 ```bash
 npm login
 rm -rf node_modules dist
-yarn
-yarn build
-yarn publish
+pnpm install --frozen-lockfile
+pnpm build
+npm publish
 git push
 ```
 
