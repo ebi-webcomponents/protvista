@@ -15,7 +15,8 @@ All repository interactions and project events are expected to follow our [Code 
 - **`main`** is the default branch and the v5 line. **All work starts from
   `main` and goes back into `main`.** The documentation site and the examples
   in this repository describe `main`.
-- **`v4`** holds the 4.x line, which is frozen: it takes no changes.
+- **`v4`** holds the 4.x line, which takes maintenance fixes only, through a
+  pull request into `v4`. New work goes to `main`.
 
 ## Getting Started
 
