@@ -13,23 +13,23 @@ Publish from a machine with npm auth (`npm login`) — the sandbox/CI GitHub cre
 
 The 4.x line lives on the [`v4`](https://github.com/ebi-webcomponents/protvista/tree/v4) branch and gets maintenance fixes only, for existing integrations. It stays installable as `protvista-uniprot@4` or through the `legacy-v4` dist-tag. `v4`'s package.json sets `"publishConfig": { "tag": "legacy-v4" }`, so a 4.x publish never takes `latest` from v5.
 
-`v4` uses Yarn Classic and has no `prepack` or publish gate, so build and test by hand:
+`v4` uses pnpm, as `main` does, but has no `prepack` or publish gate, so build and test by hand ([RELEASING.md on `v4`](https://github.com/ebi-webcomponents/protvista/blob/v4/RELEASING.md) has the same steps):
 
 1. Open a pull request into `v4` with the fix and the version bump (`npm version patch --no-git-tag-version`, e.g. 4.9.6 to 4.9.7).
 2. After it merges, publish from a machine with npm auth:
 
 ```bash
 git checkout v4 && git pull
-rm -rf node_modules dist && yarn install --frozen-lockfile
-yarn test
-yarn build                                  # required: v4 has no prepack
+rm -rf node_modules dist && pnpm install --frozen-lockfile
+pnpm test
+pnpm build                                  # required: v4 has no prepack
 npm publish --dry-run                       # inspect the tarball
 npm publish                                 # -> legacy-v4 (publishConfig.tag)
 npm dist-tag ls protvista-uniprot           # expect latest: 5.x, legacy-v4: 4.9.7
 git tag -a v4.9.7 -m "v4.9.7" && git push origin v4.9.7
 ```
 
-Never use `yarn publish`. A GitHub release for a 4.x tag is optional; if you cut one, keep the funding acknowledgement below.
+A GitHub release for a 4.x tag is optional; if you cut one, keep the funding acknowledgement below.
 
 ## Funding acknowledgement
 
