@@ -962,6 +962,13 @@ export interface ProtvistaRuntimeAPI {
    */
   setTrackData(groupId: string, trackId: string, data: unknown): void;
 
+  /**
+   * Clear the click highlight on every track and the 3D structure, as Escape
+   * or a click on empty track space does. Sends a `change` event with
+   * `eventType: 'reset'` and `highlight: null`, unless nothing is highlighted.
+   */
+  clearHighlight(): void;
+
   // ── Layout (row order + visibility) ─────────────────────────
   // Layout edits rewrite the viewer's config: a reorder moves entries in
   // `rows` / `tracks`, a show/hide writes the same `hidden` field an author

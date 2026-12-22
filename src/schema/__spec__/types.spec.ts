@@ -288,6 +288,7 @@ describe('Escape-hatch API signatures', () => {
       registerTheme: noop,
       registerComponent: noop,
       setTrackData: noop,
+      clearHighlight: noop,
       setRowOrder: noop,
       setTrackOrder: noop,
       setRowVisibility: noop,

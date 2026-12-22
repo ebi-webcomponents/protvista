@@ -112,6 +112,12 @@ Reactive properties on the `<protvista-uniprot>` element (HTML attribute name in
 - `quietNotices` [`quiet-notices`]: `boolean` (default `false`) — turns off the visitor notices, the quiet ⓘ that tells a visitor when the view is incomplete or misleading. The `protvista-error` event is unaffected. See [What visitors and authors see](https://ebi-webcomponents.github.io/protvista/troubleshooting#what-visitors-and-authors-see).
 - `showWarnings` [`show-warnings`]: `boolean` (default `false`) — author mode: lists every warning on its track or the viewer, with the console's text, and expands error badges and the error panel into their full detail. Equivalent to `showWarnings: true` in the config; either turns it on.
 
+### Highlight
+
+A click on a feature highlights its range on every track and on the 3D structure. A click on empty space in a track, or Escape, clears it.
+
+- `clearHighlight()`: clear it from your own code, e.g. a button. Sends a `change` event with `eventType: 'reset'` and `highlight: null` (see [Events](https://ebi-webcomponents.github.io/protvista/events#the-change-event)).
+
 ### Layout (Customize layout)
 
 End users can reorder rows (with move-up/down buttons), reorder tracks within a group, and show/hide either, using controls that appear on the rows themselves in **Customize** mode; the same layout can be driven programmatically. A layout edit rewrites the viewer's config, so `getConfig()` exports exactly what the user arranged. Each method emits a `protvista-layout-change` event (see [Events](#events)).

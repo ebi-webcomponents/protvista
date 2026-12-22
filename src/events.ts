@@ -6,7 +6,8 @@
  * zoom/pan. Before any other listener sees one, the host fills in the facts a
  * consumer needs to build its own tooltip — which track the event came from
  * (`track`) and a single spelling of the event type (`eventType`). See
- * `docs/src/content/docs/react-integration.md`.
+ * `docs/src/content/docs/react-integration.md`. The host also sends one of its
+ * own, a `reset`, when the highlight is cleared (`clearHighlight()`).
  *
  * Pure module — types only.
  */
@@ -60,8 +61,11 @@ export interface ProtvistaChangeEventDetail<Feature = Record<string, unknown>> {
   feature?: Feature & { tooltipContent?: string };
   /** Pointer position in page coordinates (`pageX`, `pageY`). */
   coords?: [number, number] | null;
-  /** Highlighted range, `"start:end"`. */
-  highlight?: string;
+  /**
+   * Highlighted range, `"start:end"`, comma-separated when there are several.
+   * `null` on the `reset` the viewer sends when the highlight is cleared.
+   */
+  highlight?: string | null;
   /** First visible position after a zoom or pan. */
   'display-start'?: number;
   /** Last visible position after a zoom or pan. */

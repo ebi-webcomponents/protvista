@@ -16,7 +16,7 @@ The normative contract for everything below lives in [`specs/config-approach.md`
 
 1. Set `notooltip` so the built-in popover stays out of your way.
 2. Attach a `change` listener to the `<protvista-uniprot>` element.
-3. Branch on `detail.eventType`: `click` opens a tooltip, `mouseover`/`mouseout` drive hover, and `reset` (scroll/zoom) dismisses.
+3. Branch on `detail.eventType`: `click` opens a tooltip, `mouseover`/`mouseout` drive hover, and `reset` (the highlight was cleared) dismisses.
 4. Read `detail.feature` (the full datapoint, including any library-precomputed `tooltipContent`), `detail.coords` (an `[x, y]` page-coordinate tuple) and `detail.track` (which track it came from, and its kind).
 5. Render your overlay at those coordinates, and dismiss it on the `{ undefined, 'reset', 'click' }` set.
 
@@ -31,9 +31,9 @@ The normative contract for everything below lives in [`specs/config-approach.md`
 | `'click'`    | Clicked a feature      | Open (or replace) the tooltip                                 |
 | `'mouseover'`| Hover enter            | Drive hover state, if you want hover tooltips                 |
 | `'mouseout'` | Hover leave            | Clear hover state                                             |
-| `'reset'`    | Scrolled / zoomed view | Dismiss — "stop showing any per-feature tooltip"              |
+| `'reset'`    | Cleared the highlight  | Dismiss — "stop showing any per-feature tooltip"              |
 
-These `eventType` values, and the interactions that trigger them, are emitted by the underlying Nightingale track (`@nightingale-elements`), not by `<protvista-uniprot>` itself — Nightingale emits `'reset'` on view changes such as scroll and zoom. The viewer re-exposes the payload on its `change` event with one spelling: line-graph tracks send a lowercase `eventtype`, which the viewer copies to `eventType` before your listener runs.
+The first three are emitted by the underlying Nightingale track (`@nightingale-elements`). The viewer itself sends `'reset'`, with `highlight: null`, when the user clicks empty space in a track or presses Escape, or your page calls `clearHighlight()` (see [Events](/protvista/events#the-change-event)). A zoom or pan has no `eventType`, only `display-start` and `display-end`. The viewer re-exposes the payload on its `change` event with one spelling: line-graph tracks send a lowercase `eventtype`, which the viewer copies to `eventType` before your listener runs.
 
 A line-graph click arrives with `feature` set to each series' point at the clicked position, keyed by series name (`{ [name]: { position, value } }`, the same shape its hover sends), plus a `tooltipContent` listing them.
 
