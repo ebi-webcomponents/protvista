@@ -12,6 +12,8 @@
  * into its own asynchronous chunk.
  */
 
+import type { ValidationIssue } from './errors.js';
+
 /** Parser formats accepted by `parseConfigText`. */
 export type ParseFormat = 'auto' | 'json' | 'yaml';
 
@@ -23,14 +25,19 @@ export type ParseFormat = 'auto' | 'json' | 'yaml';
  *   YAML, or if it holds no document at all (blank, whitespace, or
  *   comments only). A parser error is re-thrown unchanged so callers
  *   see line/column information.
+ *
+ * @param onWarning Called for each `yaml-indentation` warning: text that
+ *   parses today but that the next major version will reject. `line` is
+ *   1-based.
  */
 export async function parseConfigText(
   text: string,
-  format: ParseFormat = 'auto'
+  format: ParseFormat = 'auto',
+  onWarning?: (issue: ValidationIssue, line: number) => void
 ): Promise<unknown> {
   const resolved = format === 'auto' ? detectFormat(text) : format;
   if (resolved === 'json') return JSON.parse(text);
-  return parseYaml(text);
+  return parseYaml(text, onWarning);
 }
 
 /**
@@ -52,7 +59,10 @@ function detectFormat(text: string): 'json' | 'yaml' {
  * Lazy-load `js-yaml` and parse. Uses `load` (not `loadAll`) because
  * the config schema is defined for a single root document.
  */
-async function parseYaml(text: string): Promise<unknown> {
+async function parseYaml(
+  text: string,
+  onWarning?: (issue: ValidationIssue, line: number) => void
+): Promise<unknown> {
   // A document with no content — blank, whitespace, or comments only —
   // is version-dependent upstream: `js-yaml` 4.x returns `undefined` /
   // `null`, 5.x throws. Pin the contract here so it belongs to this
@@ -65,7 +75,35 @@ async function parseYaml(text: string): Promise<unknown> {
   if (!hasContent) {
     throw new SyntaxError('expected a document, but the input is empty');
   }
-  return (await yamlReader())(text);
+  const lines = new Set<number>();
+  return (await yamlReader())(text, (warning) => {
+    // `js-yaml` 4.x warns about exactly the indentation 5.x rejects. Its other
+    // warnings (an unknown `%` directive) are about text 5.x still reads.
+    if (warning.reason !== 'deficient indentation') return;
+    const line = (warning.mark?.line ?? 0) + 1;
+    // Nested brackets closing on one line are one thing to fix.
+    if (lines.has(line)) return;
+    lines.add(line);
+    onWarning?.(
+      {
+        path: '/',
+        message:
+          `Line ${line} of the YAML needs more indentation: the next major version of ` +
+          'protvista-uniprot will not load this config. Indent every line of a multi-line ' +
+          '[…], {…} or quoted value, including the closing bracket, further than the key it belongs to.',
+        code: 'yaml-indentation',
+        severity: 'warning',
+      },
+      line
+    );
+  });
+}
+
+/** The parts of a `js-yaml` warning (a `YAMLException`) read here. */
+interface YamlWarning {
+  reason?: string;
+  /** `line` is 0-based. */
+  mark?: { line?: number };
 }
 
 /**
@@ -85,7 +123,9 @@ async function parseYaml(text: string): Promise<unknown> {
  * neither the pinned 4.x nor 5.x exports that name, so the `??` has
  * always fallen through to `CORE_SCHEMA`.
  */
-export async function yamlReader(): Promise<(text: string) => unknown> {
+export async function yamlReader(): Promise<
+  (text: string, onWarning?: (warning: YamlWarning) => void) => unknown
+> {
   const mod = await import('js-yaml');
   // Two concrete shapes reach here, so tolerate either: native Node
   // ESM hands back the namespace directly (`mod.load`), while esbuild
@@ -93,7 +133,10 @@ export async function yamlReader(): Promise<(text: string) => unknown> {
   // browser test project and the docs playground — can apply CJS
   // interop and nest it (`mod.default.load`).
   type YamlModule = {
-    load: (text: string, opts?: { schema?: unknown }) => unknown;
+    load: (
+      text: string,
+      opts?: { schema?: unknown; onWarning?: (warning: YamlWarning) => void }
+    ) => unknown;
     SAFE_SCHEMA?: unknown;
   };
   const yaml: YamlModule =
@@ -105,6 +148,9 @@ export async function yamlReader(): Promise<(text: string) => unknown> {
   const schema =
     (yaml as { SAFE_SCHEMA?: unknown; CORE_SCHEMA?: unknown }).SAFE_SCHEMA ??
     (yaml as { CORE_SCHEMA?: unknown }).CORE_SCHEMA;
-  return (text) =>
-    schema !== undefined ? yaml.load(text, { schema }) : yaml.load(text);
+  return (text, onWarning) =>
+    yaml.load(text, {
+      ...(schema !== undefined && { schema }),
+      ...(onWarning && { onWarning }),
+    });
 }

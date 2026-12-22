@@ -398,6 +398,30 @@ check your data files there with **Load data file…**), or point
 your editor at the schema for inline checking — see
 [Author a config](/protvista/configure#editor-autocomplete).
 
+### "needs more indentation"
+
+The config loads, but the next major version will reject it. In YAML, every
+line of a multi-line `[…]`, `{…}` or quoted value must be indented further than
+the key it belongs to, and that includes the closing bracket. The
+`yaml-indentation` warning names the line to change:
+
+```yaml
+# Warns: the bracket is level with its key
+rows: [
+  { id: SITES, kind: features, data: ./sites.csv }
+]
+```
+
+```yaml
+# Fixed
+rows: [
+  { id: SITES, kind: features, data: ./sites.csv }
+  ]
+```
+
+Writing lists with `- ` items, as the examples on this site do, avoids the
+problem. JSON configs are not affected.
+
 ### "needs UniProt data", or "both 'accession:' and 'sequence:'"
 
 These come from a [`sequence:`](/protvista/sequence-only) config, which shows

@@ -199,8 +199,21 @@ export async function lintConfig(
   if (text.trim() === '') return { diagnostics: [], declaresSequence: false };
 
   let parsed: unknown;
+  const parseWarnings: PlaygroundDiagnostic[] = [];
   try {
-    parsed = await parseConfigText(text);
+    parsed = await parseConfigText(text, 'auto', (issue, line) => {
+      // The parser knows the line, so mark that rather than a guess from `path`.
+      const from = lineColToOffset(text, line - 1, 0);
+      const end = text.indexOf('\n', from);
+      parseWarnings.push({
+        from,
+        to: end === -1 ? text.length : end,
+        severity: 'warning',
+        code: issue.code,
+        path: issue.path,
+        message: issue.message,
+      });
+    });
   } catch (error) {
     const at = Math.min(offsetFromParseError(error, text), text.length);
     return {
@@ -248,7 +261,7 @@ export async function lintConfig(
   }
 
   const result = validateConfig(validated, createRegistry());
-  const diagnostics = result.issues.map((issue) => ({
+  const issues = result.issues.map((issue) => ({
     ...locate(text, issue.path),
     // An issue's own severity, not a blanket 'error': a warning names
     // something legal (an explicit `format:` overriding an extension) and
@@ -259,7 +272,11 @@ export async function lintConfig(
     path: issue.path,
     message: issue.path ? `${issue.message} (${issue.path})` : issue.message,
   }));
-  return { diagnostics, declaresSequence, parsed };
+  return {
+    diagnostics: [...parseWarnings, ...issues],
+    declaresSequence,
+    parsed,
+  };
 }
 
 /**

@@ -109,7 +109,7 @@ import type {
   ConfigDefaults,
 } from './types.js';
 import { isGroupConfig } from './discriminate.js';
-import { ConfigValidationError } from './errors.js';
+import { ConfigValidationError, type ValidationIssue } from './errors.js';
 import { parseConfigText } from './parse.js';
 import { isPlainObject } from './shape.js';
 import { fetchTextCapped, FetchTextError } from './fetch-text.js';
@@ -159,6 +159,12 @@ export interface MergeExtendsOptions {
    * Defaults to `globalThis.fetch` if available.
    */
   fetcher?: ExtendsFetcher;
+
+  /**
+   * Called for each warning raised while parsing a target's text, with
+   * `path: '/extends'` and the target named in the message.
+   */
+  onWarning?: (issue: ValidationIssue) => void;
 }
 
 /**
@@ -180,6 +186,7 @@ export async function mergeExtends(
   const ctx: InternalCtx = {
     resolver: normalizeResolver(opts.resolver),
     fetcher: opts.fetcher ?? defaultFetcher,
+    onWarning: opts.onWarning,
   };
   return resolveAndMerge(config, ctx, []);
 }
@@ -191,6 +198,7 @@ export async function mergeExtends(
 interface InternalCtx {
   resolver?: ExtendsResolver;
   fetcher: ExtendsFetcher;
+  onWarning?: (issue: ValidationIssue) => void;
 }
 
 function normalizeResolver(
@@ -315,7 +323,13 @@ async function resolveParent(
   let resolved: ProtvistaViewerConfig;
   if (typeof produced === 'string') {
     try {
-      resolved = (await parseConfigText(produced)) as ProtvistaViewerConfig;
+      resolved = (await parseConfigText(produced, 'auto', (issue) =>
+        ctx.onWarning?.({
+          ...issue,
+          path: '/extends',
+          message: `In extends target '${name}': ${issue.message}`,
+        })
+      )) as ProtvistaViewerConfig;
     } catch (err) {
       const cause = err instanceof Error ? err.message : String(err);
       throw new ConfigValidationError([
