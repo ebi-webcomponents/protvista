@@ -367,6 +367,7 @@ function buildMockAdapters(): AdapterMap {
     'alphamissense-full-csv': makeHeatmapAdapter(
       ALPHAMISSENSE_HEATMAP_FIXTURE
     ),
+    'alphafold-domains-json': makeSimpleAdapter('alphafold-domains-json'),
   };
 }
 

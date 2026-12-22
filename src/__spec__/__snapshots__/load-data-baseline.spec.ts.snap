@@ -4,6 +4,7 @@ exports[`loadProtvistaData baseline (schema-driven default config) > fetches the
 {
   "accession": "P05067",
   "fetched": [
+    "https://alphafold.ebi.ac.uk/api/domains/P05067",
     "https://alphafold.ebi.ac.uk/api/prediction/P05067",
     "https://www.ebi.ac.uk/interpro/wwwapi/entry/all/protein/uniprot/P05067?type=domain&page_size=100",
     "https://www.ebi.ac.uk/proteins/api/antigen/P05067",
@@ -22,6 +23,7 @@ exports[`loadProtvistaData baseline (schema-driven default config) > fetches the
 
 exports[`loadProtvistaData baseline (schema-driven default config) > invokes each adapter the expected number of times 1`] = `
 {
+  "alphafold-domains-json": 1,
   "alphafold-prediction-json": 1,
   "alphamissense-average-csv": 1,
   "alphamissense-full-csv": 1,
@@ -40,30 +42,6 @@ exports[`loadProtvistaData baseline (schema-driven default config) > invokes eac
 exports[`loadProtvistaData baseline (schema-driven default config) > produces a stable result for the reference accession 1`] = `
 {
   "data": {
-    "ALPHAFOLD_CONFIDENCE": "HHMLD",
-    "ALPHAFOLD_CONFIDENCE-alphafold_confidence": "HHMLD",
-    "ALPHAMISSENSE_PATHOGENICITY": "HHhpP",
-    "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": "HHhpP",
-    "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": [
-      {
-        "score": 0.12,
-        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.12</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>A</p>",
-        "xValue": 1,
-        "yValue": "A",
-      },
-      {
-        "score": 0.87,
-        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.87</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>C</p>",
-        "xValue": 1,
-        "yValue": "C",
-      },
-      {
-        "score": 0.45,
-        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.45</p><h5>X Value</h5><p>2</p><h5>Y Value</h5><p>D</p>",
-        "xValue": 2,
-        "yValue": "D",
-      },
-    ],
     "ANTIGEN": [
       {
         "_adapter": "uniprot-features-json",
@@ -1396,6 +1374,175 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
         "_adapter": "uniprot-features-json",
         "tooltipContent": "<h5>Type</h5><p>unique</p>",
         "type": "unique",
+      },
+    ],
+    "PREDICTED": "HHMLD",
+    "PREDICTED-alphafold_confidence": "HHMLD",
+    "PREDICTED-alphafold_domains": [
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "ACT_SITE",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "BINDING",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "CA_BIND",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "CARBOHYD",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "CHAIN",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "COMPBIAS",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "CONFLICT",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "CROSSLNK",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "DISULFID",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "DNA_BIND",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "DOMAIN",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "INIT_MET",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "INTRAMEM",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "LIPID",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "METAL",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "MOD_RES",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "MOD_RES_LS",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "MOTIF",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "MUTAGEN",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "NON_CONS",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "NON_STD",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "NON_TER",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "NP_BIND",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "PEPTIDE",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "PROPEP",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "REGION",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "REPEAT",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "SIGNAL",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "SITE",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "TOPO_DOM",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "TRANSIT",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "TRANSMEM",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "UNSURE",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "ZN_FING",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "non_unique",
+      },
+      {
+        "_adapter": "alphafold-domains-json",
+        "type": "unique",
+      },
+    ],
+    "PREDICTED-alphamissense_pathogenicity": "HHhpP",
+    "PREDICTED-alphamissense_pathogenicity_heatmap": [
+      {
+        "score": 0.12,
+        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.12</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>A</p>",
+        "xValue": 1,
+        "yValue": "A",
+      },
+      {
+        "score": 0.87,
+        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.87</p><h5>X Value</h5><p>1</p><h5>Y Value</h5><p>C</p>",
+        "xValue": 1,
+        "yValue": "C",
+      },
+      {
+        "score": 0.45,
+        "tooltipContent": "<h5>Pathogenicity score</h5><p>0.45</p><h5>X Value</h5><p>2</p><h5>Y Value</h5><p>D</p>",
+        "xValue": 2,
+        "yValue": "D",
       },
     ],
     "PROTEOMICS": [
@@ -2949,6 +3096,10 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
   },
   "hasData": false,
   "rawData": {
+    "https://alphafold.ebi.ac.uk/api/domains/{accession}": {
+      "fixture": true,
+      "url": "https://alphafold.ebi.ac.uk/api/domains/P05067",
+    },
     "https://alphafold.ebi.ac.uk/api/prediction/{accession}": {
       "fixture": true,
       "url": "https://alphafold.ebi.ac.uk/api/prediction/P05067",
@@ -3003,18 +3154,6 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
   "trackCoordinates": {},
   "trackFailures": {},
   "trackUrls": {
-    "ALPHAFOLD_CONFIDENCE-alphafold_confidence": [
-      "https://alphafold.ebi.ac.uk/api/prediction/P05067",
-      "https://www.ebi.ac.uk/proteins/api/proteins/P05067",
-    ],
-    "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": [
-      "https://alphafold.ebi.ac.uk/api/prediction/P05067",
-      "https://www.ebi.ac.uk/proteins/api/proteins/P05067",
-    ],
-    "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": [
-      "https://alphafold.ebi.ac.uk/api/prediction/P05067",
-      "https://www.ebi.ac.uk/proteins/api/proteins/P05067",
-    ],
     "ANTIGEN-antigen": [
       "https://www.ebi.ac.uk/proteins/api/antigen/P05067",
     ],
@@ -3062,6 +3201,21 @@ exports[`loadProtvistaData baseline (schema-driven default config) > produces a 
     ],
     "MUTAGENESIS-othermutagen": [
       "https://www.ebi.ac.uk/proteins/api/mutagenesis/P05067",
+    ],
+    "PREDICTED-alphafold_confidence": [
+      "https://alphafold.ebi.ac.uk/api/prediction/P05067",
+      "https://www.ebi.ac.uk/proteins/api/proteins/P05067",
+    ],
+    "PREDICTED-alphafold_domains": [
+      "https://alphafold.ebi.ac.uk/api/domains/P05067",
+    ],
+    "PREDICTED-alphamissense_pathogenicity": [
+      "https://alphafold.ebi.ac.uk/api/prediction/P05067",
+      "https://www.ebi.ac.uk/proteins/api/proteins/P05067",
+    ],
+    "PREDICTED-alphamissense_pathogenicity_heatmap": [
+      "https://alphafold.ebi.ac.uk/api/prediction/P05067",
+      "https://www.ebi.ac.uk/proteins/api/proteins/P05067",
     ],
     "PROTEOMICS-hpp": [
       "https://www.ebi.ac.uk/proteins/api/proteomics/hpp/P05067",
@@ -3224,10 +3378,10 @@ exports[`loadProtvistaData baseline (schema-driven default config) > returns an 
   "PROTEOMICS",
   "STRUCTURE_COVERAGE-pdbe_cover",
   "STRUCTURE_COVERAGE",
-  "ALPHAFOLD_CONFIDENCE-alphafold_confidence",
-  "ALPHAFOLD_CONFIDENCE",
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity",
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap",
-  "ALPHAMISSENSE_PATHOGENICITY",
+  "PREDICTED-alphafold_confidence",
+  "PREDICTED-alphamissense_pathogenicity",
+  "PREDICTED-alphamissense_pathogenicity_heatmap",
+  "PREDICTED-alphafold_domains",
+  "PREDICTED",
 ]
 `;

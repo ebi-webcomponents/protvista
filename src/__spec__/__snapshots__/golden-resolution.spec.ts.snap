@@ -884,8 +884,6 @@ exports[`golden: examples/csv-styled > resolution (expected to change with the r
 exports[`golden: examples/extend-default > payloads (must survive the refactor byte-identically) 1`] = `
 {
   "data": {
-    "ALPHAFOLD_CONFIDENCE": undefined,
-    "ALPHAMISSENSE_PATHOGENICITY": undefined,
     "ANTIGEN": [
       {
         "begin": 1,
@@ -1015,6 +1013,8 @@ exports[`golden: examples/extend-default > payloads (must survive the refactor b
         "type": "BINDING",
       },
     ],
+    "PREDICTED": undefined,
+    "PREDICTED-alphafold_domains": [],
     "PROTEOMICS": [
       {
         "begin": 1,
@@ -1165,57 +1165,6 @@ exports[`golden: examples/extend-default > payloads (must survive the refactor b
 
 exports[`golden: examples/extend-default > resolution (expected to change with the refactor) 1`] = `
 {
-  "ALPHAFOLD_CONFIDENCE-alphafold_confidence": {
-    "component": "nightingale-colored-sequence",
-    "kind": "alphafold-confidence",
-    "sources": [
-      {
-        "adapter": "alphafold-prediction-json",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": {
-    "component": "nightingale-colored-sequence",
-    "kind": "alphamissense-pathogenicity",
-    "sources": [
-      {
-        "adapter": "alphamissense-average-csv",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": {
-    "component": "nightingale-sequence-heatmap",
-    "kind": "alphamissense-heatmap",
-    "sources": [
-      {
-        "adapter": "alphamissense-full-csv",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
   "ANTIGEN-antigen": {
     "component": "nightingale-track-canvas",
     "kind": "features",
@@ -1451,6 +1400,71 @@ exports[`golden: examples/extend-default > resolution (expected to change with t
         "inline": false,
         "shape": "feature",
         "url": "./hotspots.csv",
+      },
+    ],
+  },
+  "PREDICTED-alphafold_confidence": {
+    "component": "nightingale-colored-sequence",
+    "kind": "alphafold-confidence",
+    "sources": [
+      {
+        "adapter": "alphafold-prediction-json",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
+      },
+    ],
+  },
+  "PREDICTED-alphafold_domains": {
+    "component": "nightingale-track-canvas",
+    "kind": "alphafold-domains",
+    "sources": [
+      {
+        "adapter": "alphafold-domains-json",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": "feature",
+        "url": "https://alphafold.ebi.ac.uk/api/domains/{accession}",
+      },
+    ],
+  },
+  "PREDICTED-alphamissense_pathogenicity": {
+    "component": "nightingale-colored-sequence",
+    "kind": "alphamissense-pathogenicity",
+    "sources": [
+      {
+        "adapter": "alphamissense-average-csv",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
+      },
+    ],
+  },
+  "PREDICTED-alphamissense_pathogenicity_heatmap": {
+    "component": "nightingale-sequence-heatmap",
+    "kind": "alphamissense-heatmap",
+    "sources": [
+      {
+        "adapter": "alphamissense-full-csv",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
       },
     ],
   },
@@ -3162,6 +3176,16 @@ exports[`golden: kind × source resolution matrix > resolves every kind against 
     "hosted .json": "alphafold-prediction-json [kind-format-mismatch]",
     "inline": "alphafold-prediction-json",
   },
+  "alphafold-domains": {
+    "extensionless URL": "alphafold-domains-json",
+    "file .bed": "feature/bed",
+    "file .csv": "feature/csv",
+    "file .json": "feature/json",
+    "file .tsv": "feature/tsv",
+    "hosted .csv": "feature/csv",
+    "hosted .json": "feature/json",
+    "inline": "alphafold-domains-json",
+  },
   "alphamissense-heatmap": {
     "extensionless URL": "alphamissense-full-csv",
     "file .bed": "alphamissense-full-csv [kind-format-mismatch]",
@@ -3288,8 +3312,6 @@ exports[`golden: kind × source resolution matrix > resolves every kind against 
 exports[`golden: src/default-config.yaml > payloads (must survive the refactor byte-identically) 1`] = `
 {
   "data": {
-    "ALPHAFOLD_CONFIDENCE": undefined,
-    "ALPHAMISSENSE_PATHOGENICITY": undefined,
     "ANTIGEN": [
       {
         "begin": 1,
@@ -3383,6 +3405,8 @@ exports[`golden: src/default-config.yaml > payloads (must survive the refactor b
         "type": "DOMAIN",
       },
     ],
+    "PREDICTED": undefined,
+    "PREDICTED-alphafold_domains": [],
     "PROTEOMICS": [
       {
         "begin": 1,
@@ -3533,57 +3557,6 @@ exports[`golden: src/default-config.yaml > payloads (must survive the refactor b
 
 exports[`golden: src/default-config.yaml > resolution (expected to change with the refactor) 1`] = `
 {
-  "ALPHAFOLD_CONFIDENCE-alphafold_confidence": {
-    "component": "nightingale-colored-sequence",
-    "kind": "alphafold-confidence",
-    "sources": [
-      {
-        "adapter": "alphafold-prediction-json",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": {
-    "component": "nightingale-colored-sequence",
-    "kind": "alphamissense-pathogenicity",
-    "sources": [
-      {
-        "adapter": "alphamissense-average-csv",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": {
-    "component": "nightingale-sequence-heatmap",
-    "kind": "alphamissense-heatmap",
-    "sources": [
-      {
-        "adapter": "alphamissense-full-csv",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
   "ANTIGEN-antigen": {
     "component": "nightingale-track-canvas",
     "kind": "features",
@@ -3805,6 +3778,71 @@ exports[`golden: src/default-config.yaml > resolution (expected to change with t
         "inline": false,
         "shape": "feature",
         "url": "https://www.ebi.ac.uk/proteins/api/mutagenesis/{accession}",
+      },
+    ],
+  },
+  "PREDICTED-alphafold_confidence": {
+    "component": "nightingale-colored-sequence",
+    "kind": "alphafold-confidence",
+    "sources": [
+      {
+        "adapter": "alphafold-prediction-json",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
+      },
+    ],
+  },
+  "PREDICTED-alphafold_domains": {
+    "component": "nightingale-track-canvas",
+    "kind": "alphafold-domains",
+    "sources": [
+      {
+        "adapter": "alphafold-domains-json",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": "feature",
+        "url": "https://alphafold.ebi.ac.uk/api/domains/{accession}",
+      },
+    ],
+  },
+  "PREDICTED-alphamissense_pathogenicity": {
+    "component": "nightingale-colored-sequence",
+    "kind": "alphamissense-pathogenicity",
+    "sources": [
+      {
+        "adapter": "alphamissense-average-csv",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
+      },
+    ],
+  },
+  "PREDICTED-alphamissense_pathogenicity_heatmap": {
+    "component": "nightingale-sequence-heatmap",
+    "kind": "alphamissense-heatmap",
+    "sources": [
+      {
+        "adapter": "alphamissense-full-csv",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
       },
     ],
   },
@@ -4343,8 +4381,6 @@ exports[`golden: starter-kit/config.yaml > resolution (expected to change with t
 exports[`golden: starter-kit/recipes/extend-uniprot.yaml > payloads (must survive the refactor byte-identically) 1`] = `
 {
   "data": {
-    "ALPHAFOLD_CONFIDENCE": undefined,
-    "ALPHAMISSENSE_PATHOGENICITY": undefined,
     "ANTIGEN": [
       {
         "begin": 1,
@@ -4474,6 +4510,8 @@ exports[`golden: starter-kit/recipes/extend-uniprot.yaml > payloads (must surviv
         "type": "BINDING",
       },
     ],
+    "PREDICTED": undefined,
+    "PREDICTED-alphafold_domains": [],
     "PROTEOMICS": [
       {
         "begin": 1,
@@ -4624,57 +4662,6 @@ exports[`golden: starter-kit/recipes/extend-uniprot.yaml > payloads (must surviv
 
 exports[`golden: starter-kit/recipes/extend-uniprot.yaml > resolution (expected to change with the refactor) 1`] = `
 {
-  "ALPHAFOLD_CONFIDENCE-alphafold_confidence": {
-    "component": "nightingale-colored-sequence",
-    "kind": "alphafold-confidence",
-    "sources": [
-      {
-        "adapter": "alphafold-prediction-json",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity": {
-    "component": "nightingale-colored-sequence",
-    "kind": "alphamissense-pathogenicity",
-    "sources": [
-      {
-        "adapter": "alphamissense-average-csv",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
-  "ALPHAMISSENSE_PATHOGENICITY-alphamissense_pathogenicity_heatmap": {
-    "component": "nightingale-sequence-heatmap",
-    "kind": "alphamissense-heatmap",
-    "sources": [
-      {
-        "adapter": "alphamissense-full-csv",
-        "format": null,
-        "from": "url",
-        "inline": false,
-        "shape": null,
-        "url": [
-          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
-          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
-        ],
-      },
-    ],
-  },
   "ANTIGEN-antigen": {
     "component": "nightingale-track-canvas",
     "kind": "features",
@@ -4910,6 +4897,71 @@ exports[`golden: starter-kit/recipes/extend-uniprot.yaml > resolution (expected 
         "inline": false,
         "shape": "feature",
         "url": "./data/hotspots-extends.csv",
+      },
+    ],
+  },
+  "PREDICTED-alphafold_confidence": {
+    "component": "nightingale-colored-sequence",
+    "kind": "alphafold-confidence",
+    "sources": [
+      {
+        "adapter": "alphafold-prediction-json",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
+      },
+    ],
+  },
+  "PREDICTED-alphafold_domains": {
+    "component": "nightingale-track-canvas",
+    "kind": "alphafold-domains",
+    "sources": [
+      {
+        "adapter": "alphafold-domains-json",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": "feature",
+        "url": "https://alphafold.ebi.ac.uk/api/domains/{accession}",
+      },
+    ],
+  },
+  "PREDICTED-alphamissense_pathogenicity": {
+    "component": "nightingale-colored-sequence",
+    "kind": "alphamissense-pathogenicity",
+    "sources": [
+      {
+        "adapter": "alphamissense-average-csv",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
+      },
+    ],
+  },
+  "PREDICTED-alphamissense_pathogenicity_heatmap": {
+    "component": "nightingale-sequence-heatmap",
+    "kind": "alphamissense-heatmap",
+    "sources": [
+      {
+        "adapter": "alphamissense-full-csv",
+        "format": null,
+        "from": "url",
+        "inline": false,
+        "shape": null,
+        "url": [
+          "https://alphafold.ebi.ac.uk/api/prediction/{accession}",
+          "https://www.ebi.ac.uk/proteins/api/proteins/{accession}",
+        ],
       },
     ],
   },

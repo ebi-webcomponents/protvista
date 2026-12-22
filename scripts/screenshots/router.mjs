@@ -26,7 +26,7 @@ import { loadIndex, loadBody } from './fixtures.mjs';
  * Serving `[]` for these two makes `processPDBData([])` return empty, so
  * `<nightingale-structure>` is never created — no WebGL, no model download, no
  * console noise. The structure-derived *tracks* (STRUCTURE_COVERAGE,
- * ALPHAFOLD_CONFIDENCE, ALPHAMISSENSE_PATHOGENICITY) are ordinary rows fed by
+ * PREDICTED) are ordinary rows fed by
  * the AlphaFold fixture and are unaffected, so nothing the docs claim is lost.
  *
  * For such a shot `ready.mjs` asserts `<nightingale-structure>` never appears,
