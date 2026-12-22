@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   base: './',
   build: {
-    target: 'ES2021',
+    target: 'es2021',
     outDir: 'demo',
   },
 });

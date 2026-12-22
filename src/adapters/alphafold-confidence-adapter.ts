@@ -13,8 +13,12 @@ const loadConfidence = async (
   url: string
 ): Promise<AlphafoldConfidencePayload | undefined> => {
   try {
-    const payload = await fetch(url);
-    return payload.json();
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error status: ${response.status} at ${url}`);
+    }
+    // Await here, so that a body that is not JSON is caught below
+    return await response.json();
   } catch (e) {
     console.error('Could not load AlphaFold confidence', e);
     return undefined;

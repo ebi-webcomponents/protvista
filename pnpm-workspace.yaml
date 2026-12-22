@@ -29,3 +29,13 @@ allowBuilds:
 # still waits its day.
 minimumReleaseAgeExclude:
   - '@nightingale-elements/*'
+
+overrides:
+  # GHSA-jf85-cpcp-j695, GHSA-p6mc-m468-83gw, GHSA-35jh-r3h4-6jhm, GHSA-r5fr-rjxr-66jc, GHSA-29mw-wpgm-hmr9, GHSA-xxjr-mmjv-4gpg (fe)
+  'lodash-es@4.17.11': '4.18.1'
+  # GHSA-p6mc-m468-83gw, GHSA-35jh-r3h4-6jhm, GHSA-r5fr-rjxr-66jc, GHSA-29mw-wpgm-hmr9, GHSA-xxjr-mmjv-4gpg (fe)
+  'lodash-es@4.17.15': '4.18.1'
+  # GHSA-xpqw-6gx7-v673, GHSA-2p49-hgcm-8545, GHSA-w27v-7q3p-w38r, GHSA-4vpr-x523-8j87 (fe)
+  'svgo@3.3.2': '3.3.5'
+  # GHSA-rfgr-cjwv-66j6 (fe)
+  'semver@7.7.4': '7.8.6'
