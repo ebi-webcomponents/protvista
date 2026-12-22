@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import envCompatible from 'vite-plugin-env-compatible';
 import { createHtmlPlugin } from 'vite-plugin-html';
-import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import svg from 'vite-plugin-svgo';
 import dts from 'vite-plugin-dts';
 import { playwright } from '@vitest/browser-playwright';
@@ -39,7 +38,6 @@ function emitDefaultConfig() {
 
 export default defineConfig({
   plugins: [
-    viteCommonjs(),
     envCompatible(),
     svg(),
     ...(isVitest
