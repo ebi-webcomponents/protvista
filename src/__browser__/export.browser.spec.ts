@@ -30,6 +30,13 @@ import { CSS_PREFIX } from '../styles/css-prefix.js';
 import { track, unmountAll } from './mount.js';
 import { expectNoA11yViolations } from './axe.js';
 
+/**
+ * Chromium leaves the PNG encoding (`toBlob`) for when the page is idle, for up
+ * to about 5 s on a busy machine, and some of these specs make three images.
+ */
+const ENCODING_TIMEOUT = 20_000;
+vi.setConfig({ testTimeout: 60_000 });
+
 const RESIDUES = 'MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRV';
 /** The feature's `#1f77b4`. */
 const FEATURE_RGB = [31, 119, 180];
@@ -659,7 +666,7 @@ describe('the Download image button', () => {
     expect(status(el)).toBe('Preparing image…');
 
     await vi.waitFor(() => expect(status(el)).toBe('Image downloaded.'), {
-      timeout: 10000,
+      timeout: ENCODING_TIMEOUT,
     });
     expect(exportImage).toHaveBeenCalledTimes(1);
     expect(downloads).toHaveLength(1);
@@ -721,7 +728,7 @@ describe('the Download image button', () => {
       // The next attempt works, and clears the note.
       button.click();
       await vi.waitFor(() => expect(downloads).toHaveLength(1), {
-        timeout: 10000,
+        timeout: ENCODING_TIMEOUT,
       });
       await el.updateComplete;
       expect(notice()).toBeNull();

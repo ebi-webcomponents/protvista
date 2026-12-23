@@ -18,6 +18,9 @@ import type ProtvistaUniprot from '../protvista-uniprot.js';
 import { CSS_PREFIX } from '../styles/css-prefix.js';
 import { track, unmountAll } from './mount.js';
 
+// Encoding a PNG can wait seconds for an idle page: see `export.browser.spec.ts`.
+vi.setConfig({ testTimeout: 60_000 });
+
 const N = 40;
 const CONFIG = {
   sequence: 'M'.repeat(N),
