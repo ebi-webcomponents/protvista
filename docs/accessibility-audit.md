@@ -14,7 +14,7 @@ This is the accessibility audit report for `protvista-uniprot`, a named Q3 outpu
 - **Colour-blind check.** Under protanopia and deuteranopia the pathogenic and benign variant colours keep their lightness difference but take the same hue (0–1° apart), so "red = pathogenic, green = benign" is lost. Under tritanopia, predicted and uncertain variants are hard to tell apart (ΔE00 8.6). Every variant is a circle, so nothing but colour separates the classes on the track.
 - **Low contrast.** As drawn, three of the four variant colours, three of the four AlphaFold colours, five of the nine AlphaMissense ramp stops and 14 of the 45 feature-type colours are below the 3:1 non-text minimum (1.4.11).
 - **A colour defect found by the audit.** The AlphaMissense average-pathogenicity track draws three of its eight score buckets in another bucket's colour. The most benign residues (score below 0.1132) are drawn in the light salmon used for likely-pathogenic scores. This is not an accessibility issue as such, but it changes what the colours mean for every reader.
-- **The four baseline gaps are all still open.** Two are tracked by #312 and the third (group header) by #417. The fourth (Nightingale internals) is assessed in this report.
+- **One of the four baseline gaps is fixed.** The group header no longer wraps its links, ⚠ badge and Retry (#417). Two gaps are still open and tracked by #312. The fourth (Nightingale internals) is assessed in this report.
 - **Issues filed:** 18, #416–#433, listed in [Issues filed](#issues-filed): #416–#425 from the first part of the audit and #426–#433 from the automated browser checks.
 
 ## Scope and method

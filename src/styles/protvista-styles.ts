@@ -203,7 +203,6 @@ export default css`
   protvista-uniprot .${p}-group-toggle {
     position: absolute;
     inset: 0;
-    z-index: 1;
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -218,10 +217,10 @@ export default css`
   }
 
   protvista-uniprot .${p}-group-label--split a,
+  protvista-uniprot .${p}-group-label--split [data-article-id],
   protvista-uniprot .${p}-group-label--split .${p}-note,
   protvista-uniprot .${p}-group-label--split .${p}-error-retry {
     position: relative;
-    z-index: 2;
   }
 
   protvista-uniprot nightingale-navigation .handle {

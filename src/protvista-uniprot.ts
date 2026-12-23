@@ -4343,6 +4343,7 @@ class ProtvistaUniprot extends LitElement {
       <span
         class="${CSS_PREFIX}-label-text"
         aria-hidden="${ifDefined(beside.hideFromTree ? 'true' : undefined)}"
+        @click="${this.handleGroupClick}"
         >${unsafeHTML(beside.html)}</span
       >${this._renderGroupBadge(group.id)}
     </div>`;
@@ -6236,12 +6237,20 @@ class ProtvistaUniprot extends LitElement {
     // bail before the toggle logic when the event landed on (or inside) an
     // <a>.
     if (target.closest('a')) return;
-    // Climb to the group-label host regardless of what inner inline
-    // element (a `{% help %}` span, emphasis) the event landed on — a
-    // Markdoc-rendered label can nest arbitrary inline markup, so a
-    // single-level `parentElement` hop is no longer sufficient.
-    const host = target.closest('[data-group-toggle]');
+    // The event landed on the collapse button, or on inline markup in the
+    // label text beside it (a `{% help %}` span): then find the button in
+    // the same label cell.
+    const host =
+      target.closest<HTMLElement>('[data-group-toggle]') ??
+      target
+        .closest(`.${CSS_PREFIX}-group-label`)
+        ?.querySelector<HTMLElement>('[data-group-toggle]');
     if (!host) return;
+    // A click on the button focuses it. Do the same for a click on the label
+    // text, so that Enter and Space go on working on this group.
+    if (!host.contains(target)) {
+      host.focus({ preventScroll: true, focusVisible: false });
+    }
 
     const toggle = host.getAttribute('data-group-toggle');
     if (!toggle) return;
