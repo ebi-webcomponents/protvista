@@ -131,6 +131,7 @@ const EXPECTED_STOPS = [
   /^div\[role=textbox\] "ProtVista configuration editor \(YAML or JSON\)"$/,
   /^div#splitter\[role=separator\] "Resize panels"$/,
   /^button "Customize"$/,
+  /^button "Download image"$/,
   /^div\[role=button\] "Lab hits"$/,
 ];
 

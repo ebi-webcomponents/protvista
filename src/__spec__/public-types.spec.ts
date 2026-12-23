@@ -8,6 +8,7 @@ import type { JSX } from 'react';
 
 import type {
   AdapterFunction,
+  ExportImageOptions,
   FeatureSource,
   ProcessedStructureData,
   ProtvistaChangeEventDetail,
@@ -57,6 +58,14 @@ describe('public typings', () => {
     >().toEqualTypeOf<ProtvistaUniprot>();
   });
 
+  it('types the image export', () => {
+    expectTypeOf<ProtvistaUniprot['imageExport']>().toEqualTypeOf<boolean>();
+    expectTypeOf<ProtvistaUniprot['exportImage']>().toEqualTypeOf<
+      (opts?: ExportImageOptions) => Promise<Blob>
+    >();
+    expectTypeOf<ExportImageOptions>().toEqualTypeOf<{ scale?: number }>();
+  });
+
   it('declares both elements for React JSX with attribute spellings', () => {
     const viewer: Intrinsic['protvista-uniprot'] = {
       accession: 'P05067',
@@ -66,6 +75,7 @@ describe('public typings', () => {
       'no-persist-layout': true,
       'quiet-notices': true,
       'show-warnings': true,
+      'image-export': true,
     };
     const structure: Intrinsic['protvista-uniprot-structure'] = {
       accession: 'P05067',

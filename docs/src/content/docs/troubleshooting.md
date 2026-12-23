@@ -66,6 +66,7 @@ viewer.addEventListener('protvista-error', (event) => {
 | `set-track-data` | Misuse of the `setTrackData()` programmatic API. | `groupId`, `trackId` |
 | `track-data` | A bring-your-own-data track loaded and renders as written, but something in its data is worth knowing: rows whose coordinates fall outside the protein's sequence (the UniProt entry's, or your `sequence:`) — a start below 1, or a position past the last residue — or, for a feature file, columns that were ignored (`tooltipContent`, `locations`, `residuesToHighlight`, names like `toString`), `shape` values that were ignored because they name a JavaScript built-in (`valueOf`, `constructor`, …), or `color` / `fill` values the canvas cannot paint. `detail.issues` holds one issue with `severity: 'warning'` and `code` set to `coordinate-out-of-range`, `data-field-ignored` or `unpaintable-color`. | `groupId`, `trackId`, `url` (file and URL tracks) |
 | `tooltip-field-miss` | A track's authored `dataTooltip` references a field that none of the track's records carries, so that part of every tooltip is blank. The track still renders. Fires once per track per load, listing every such field. `detail.issues` holds one issue with `code: 'tooltip-field-miss'` and `severity: 'warning'`. | `groupId`, `trackId`, `fields` |
+| `image-export` | The **Download image** button could not make the image; `message` says why. The viewer is unaffected. A call to `exportImage()` fires nothing: its promise rejects with the reason instead. See [Save the view as an image](/protvista/embed#save-the-view-as-an-image). | — |
 
 ### Where a failure shows up
 
@@ -76,8 +77,9 @@ to one **track**. A row may also name a **phase**, and a phase row may be
 narrowed again by a **code** saying what was found: for `track-data`, the
 `code` of the event's issue; on the viewer, a URL template left unfetched
 (`url-variable-unresolved`), a component with no renderer
-(`unrendered-component`) or a `theme:` colour that didn't resolve
-(`theme-color-ignored`). The table below is the whole rule. It lives as data in
+(`unrendered-component`), a `theme:` colour that didn't resolve
+(`theme-color-ignored`) or an image that couldn't be made
+(`image-export-failed`). The table below is the whole rule. It lives as data in
 `src/errors/router.ts` and is drift-tested against this page, so the two cannot
 disagree.
 
@@ -89,6 +91,7 @@ disagree.
 | `warning` | viewer | `config` | `unrendered-component` | yes | yes | never | — | viewer | yes |
 | `warning` | viewer | `config` | `theme-color-ignored` | yes | yes | never | — | no | yes |
 | `warning` | viewer | `track-fetch` | `url-variable-unresolved` | yes | yes | never | — | viewer | yes |
+| `warning` | viewer | `image-export` | `image-export-failed` | yes | yes | never | — | viewer | yes |
 | `warning` | viewer | any | any | yes | yes | never | — | no | yes |
 | `warning` | track | `track-data` | `coordinate-out-of-range` | yes | yes | never | no | track | yes |
 | `warning` | track | `track-data` | `unpaintable-color` | yes | yes | never | no | track | yes |
@@ -115,6 +118,9 @@ Reading it:
   undefined `{variable}`), and a component with no renderer. A `theme:` colour
   that didn't resolve leaves the default colours in place and nothing missing,
   so it has none.
+- A failed **image export** has a visitor notice too: whoever pressed
+  **Download image** gets no file, and is told so. The note goes away when the
+  button is pressed again or new data loads.
 - The one exception is a rejected **`setTrackData()`** call, which `strict` does
   promote. The rows above are read most-specific-first, so a row naming a
   `phase` wins over the `any` row for the same severity and scope. A config
@@ -164,7 +170,9 @@ plain-language note — "2 features extend beyond this sequence, so they aren't
 shown in full.", "Some colours in the data couldn't be shown, so some features
 may be in the wrong colour." — that never names a file, a URL, a field or a
 variable. A viewer-level notice ("“Partner data” isn't shown: its data
-couldn't be loaded.", "“Mine” can't be displayed in this viewer.") goes on an ⓘ
+couldn't be loaded.", "“Mine” can't be displayed in this viewer.", "The image
+couldn't be made. If the view is very long, close some groups and try again.")
+goes on an ⓘ
 in the top bar, beside **Customize**. So does a track notice whose label isn't
 on screen — a track inside a collapsed group, a track with no data to draw, a
 customize-mode placeholder, or the "No feature data available" view — prefixed

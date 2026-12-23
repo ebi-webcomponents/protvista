@@ -207,6 +207,8 @@ export default defineConfig({
             'color-hash',
             'js-yaml',
             'lit/directives/unsafe-html.js',
+            // Imported on the first image export, so never found up front.
+            '@zumer/snapdom',
             'timing-functions',
           ],
         },

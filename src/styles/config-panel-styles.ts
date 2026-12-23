@@ -197,6 +197,28 @@ export default css`
     cursor: default;
   }
 
+  /* Download image. Always on screen when it is on, so on the narrowest
+     columns its label wraps rather than run over the ruler. */
+  protvista-uniprot .${p}-image-export {
+    white-space: normal;
+    text-align: left;
+  }
+
+  protvista-uniprot .${p}-image-export[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  protvista-uniprot .${p}-image-export__icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  protvista-uniprot .${p}-image-export__icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
   /* The customize actions, pushed together to the far right of the
      Customize line. A column too narrow first tightens them (below); past
      that they wrap — as a unit below the toggle, then one per line — rather
@@ -238,6 +260,14 @@ export default css`
     protvista-uniprot .${p}-customize-line .${p}-customize-action {
       font-size: 0.65rem;
       padding: 0.15rem 0.2rem;
+    }
+  }
+
+  /* A column this narrow (a phone) has no room for a note (ⓘ) beside
+     Download image, which would run under it: the note goes below. */
+  @container ${p}-toolbar (max-width: 130px) {
+    protvista-uniprot[image-export] .${p}-toolbar-row--customize {
+      flex-wrap: wrap;
     }
   }
 
