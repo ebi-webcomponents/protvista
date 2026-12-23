@@ -277,14 +277,37 @@ export class ProtvistaUniprotDatatable<
     }
   }
 
-  protected override updated(changed: PropertyValues) {
-    const scrollContainer =
-      this.renderRoot.querySelector<HTMLElement>('.scroll-container');
+  /**
+   * Keep a row or link that takes keyboard focus clear of the sticky header.
+   * The browser scrolls it to the top of the box, which is under the header,
+   * so scroll on by the part that is covered.
+   */
+  protected override firstUpdated() {
+    const box = this.renderRoot.querySelector<HTMLElement>('.scroll-container');
     const thead = this.renderRoot.querySelector<HTMLElement>('thead');
-    if (scrollContainer && thead) {
-      scrollContainer.style.scrollPaddingTop = `${thead.offsetHeight}px`;
-    }
+    const tbody = this.renderRoot.querySelector<HTMLElement>('tbody');
+    if (!box || !thead || !tbody) return;
 
+    tbody.addEventListener('focusin', (e) => {
+      const focused = e.target as HTMLElement;
+      // Not after a mouse click, which must not move the row it is on.
+      if (!focused.matches(':focus-visible')) return;
+      // The browser scrolls after this event, so wait for the next frame.
+      requestAnimationFrame(() => {
+        // With quick key presses, focus may be somewhere else by now.
+        if (this.shadowRoot?.activeElement !== focused) return;
+        const headerBottom =
+          box.getBoundingClientRect().top + box.clientTop + thead.offsetHeight;
+        const { top, bottom } = focused.getBoundingClientRect();
+        // Coming back to the window focuses the row again without scrolling to
+        // it. If the user had scrolled it out of the box, leave it there.
+        if (bottom <= box.getBoundingClientRect().top) return;
+        if (top < headerBottom) box.scrollTop -= headerBottom - top;
+      });
+    });
+  }
+
+  protected override updated(changed: PropertyValues) {
     if (
       (changed.has('filters') ||
         changed.has('data') ||
