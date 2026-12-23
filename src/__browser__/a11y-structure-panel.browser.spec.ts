@@ -202,14 +202,13 @@ describe('structure panel: keyboard (2.1.2, 2.4.3, 2.4.7, 2.4.11, 3.2.1)', () =>
     expect(deepActive()).toBe(radios.querySelector('input[value="alphamissense"]'));
   });
 
-  // Issue #427. The datatable's `updated()` moves focus to a row
-  // whenever its filters change while it has focus, and the filter that was
-  // just changed is inside it. With the keyboard, ArrowDown on a closed
-  // <select> changes its value at once (Chromium on Windows and Linux), so a
-  // keyboard user is moved out of the filter after one step. When focus
-  // stays on the filter, expect `filter` here.
+  // Issue #427. The datatable's `updated()` can move focus to a row when the
+  // table changes, but it must leave focus on a filter that was just changed.
+  // With the keyboard, ArrowDown on a closed <select> changes its value at
+  // once (Chromium on Windows and Linux), so a keyboard user would otherwise
+  // be moved out of the filter after one step.
   // Not on macOS, where ArrowDown opens the <select> instead (see above).
-  it.skipIf(/Mac/.test(navigator.platform))('changing a table filter moves focus to a row (#427)', async () => {
+  it.skipIf(/Mac/.test(navigator.platform))('changing a table filter keeps focus on the filter (#427)', async () => {
     const { panel } = await mountPanel();
     const table = panel.querySelector('protvista-uniprot-datatable')!;
     const filter = table.shadowRoot!.querySelector<HTMLSelectElement>('select[data-key="method"]')!;
@@ -218,7 +217,23 @@ describe('structure panel: keyboard (2.1.2, 2.4.3, 2.4.7, 2.4.11, 3.2.1)', () =>
     await (table as unknown as { updateComplete: Promise<unknown> }).updateComplete;
     expect(filter.value).not.toBe('');
     expect(table.shadowRoot!.querySelectorAll('tbody tr[data-id]').length).toBeLessThan(ROWS.length);
-    expect(deepActive()?.getAttribute('role')).toBe('option');
+    expect(deepActive()).toBe(filter);
+  });
+
+  // The panel starts with a selected row. A filter that hides that row also
+  // clears the selection, and that must not move focus either.
+  it('a filter that hides the selected row keeps focus on the filter (#427)', async () => {
+    const { panel } = await mountPanel();
+    const table = panel.querySelector('protvista-uniprot-datatable')!;
+    const filter = table.shadowRoot!.querySelector<HTMLSelectElement>('select[data-key="method"]')!;
+    const selected = () => table.shadowRoot!.querySelector<HTMLElement>('tr[aria-selected="true"]')?.dataset.id;
+    expect(selected()).toBe('AF-P05067-F1');
+    filter.focus();
+    await userEvent.selectOptions(filter, 'X-ray');
+    await (table as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(tableRows(table).map((row) => row.dataset.id)).toEqual(['1AAP', '1MWP']);
+    expect(selected()).toBeUndefined();
+    expect(deepActive()).toBe(filter);
   });
 
   // The radios are the browser's own 13 px controls, one per line. In a
