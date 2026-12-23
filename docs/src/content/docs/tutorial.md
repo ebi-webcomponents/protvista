@@ -43,15 +43,15 @@ config editor. To try the viewer without editing an HTML file, use the
 ```html
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/protvista-uniprot@5.0.0-beta.5/dist/protvista-uniprot.mjs"
+  src="https://cdn.jsdelivr.net/npm/protvista-uniprot@5.0.1/dist/protvista-uniprot.mjs"
 ></script>
 
 <protvista-uniprot accession="P05067"></protvista-uniprot>
 ```
 
-That address serves the published v5 beta straight from npm, so there is nothing
-to install. Pin the exact version, as above: `@beta` and `@5` would move under
-you as the beta develops.
+That address serves the published v5 release straight from npm, so there is
+nothing to install. Pin the exact version, as above: `@5` would move under you
+with every new release.
 
 To build it yourself instead, clone the repository and copy the **contents** of
 `dist/` next to your page. Copy the whole folder, not just the one file: the
@@ -60,14 +60,13 @@ build is split up, so `protvista-uniprot.mjs` loads `errors.js` and
 needs them), and will not run on its own.
 
 ```sh
-git clone --branch next https://github.com/ebi-webcomponents/protvista
+git clone https://github.com/ebi-webcomponents/protvista
 cd protvista
 pnpm install
 pnpm build
 ```
 
-Then copy the contents of `dist/` next to your HTML page. The `--branch next`
-matters: the repository's default branch, `main`, is the 4.x line.
+Then copy the contents of `dist/` next to your HTML page.
 
 Either way, the `accession` attribute on its own gives you the **full default
 UniProt viewer** for that protein: domains, variants, binding sites, structure
@@ -183,7 +182,7 @@ at the end.
 `extends: /src/default-config.yaml` resolves only when the page is served from
 this repo's root; a deployed site must point `extends` at a hosted copy instead —
 either your own, or the published package on a CDN:
-`https://cdn.jsdelivr.net/npm/protvista-uniprot@5.0.0-beta.5/dist/default-config.yaml`. See
+`https://cdn.jsdelivr.net/npm/protvista-uniprot@5.0.1/dist/default-config.yaml`. See
 [Author a config](/protvista/configure#reuse-the-default-with-extends) for the
 merge rules and the full caveat.
 :::
@@ -270,7 +269,7 @@ Where to go next:
 - [Playground](/protvista/playground/) — edit any config live and share it by link.
 - [Starter Kit](https://github.com/ebi-webcomponents/protvista-starter-kit) — a
   no-build template repository to copy and go.
-- [Runnable examples](https://github.com/ebi-webcomponents/protvista/tree/next/examples)
+- [Runnable examples](https://github.com/ebi-webcomponents/protvista/tree/main/examples)
   — the CI-validated configs this tutorial draws from.
 
 _Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)._

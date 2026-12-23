@@ -1,0 +1,21 @@
+{
+  "commit": "b45146a6d91a54516d995ba6adeb68eb9bc8cd6f",
+  "shortSha": "b45146a",
+  "capturedAt": "2026-05-01T11:01:22.679Z",
+  "files": [
+    {
+      "file": "js-yaml.js",
+      "raw": 49784,
+      "gzip": 14480
+    },
+    {
+      "file": "protvista-uniprot.mjs",
+      "raw": 4964482,
+      "gzip": 1245416
+    }
+  ],
+  "total": {
+    "raw": 5014266,
+    "gzip": 1259896
+  }
+}

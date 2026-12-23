@@ -237,3 +237,25 @@ describe('AlphaFold complex (model-url viewer, never AlphaMissense-coloured)', (
     expect(amRadio.disabled).toBe(true);
   });
 });
+
+describe('3D-Beacons model (model-url viewer, entry emphasis by chain)', () => {
+  const MODEL = {
+    id: 'SM-P1',
+    source: 'SWISS-MODEL',
+    entryChains: 'A, B',
+    downloadUrl: 'https://example.org/sm.pdb',
+  };
+
+  it("passes the entry's chains as entry-chains", async () => {
+    const el = await mount(undefined, MODEL);
+    const viewer = el.querySelector('nightingale-structure');
+    expect(viewer?.getAttribute('model-url')).toBe(MODEL.downloadUrl);
+    expect(viewer?.getAttribute('entry-chains')).toBe('A, B');
+  });
+
+  it('omits entry-chains when the model lists no chains', async () => {
+    const el = await mount(undefined, { ...MODEL, entryChains: undefined });
+    const viewer = el.querySelector('nightingale-structure');
+    expect(viewer?.hasAttribute('entry-chains')).toBe(false);
+  });
+});

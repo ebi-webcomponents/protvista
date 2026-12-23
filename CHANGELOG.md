@@ -1,6 +1,31 @@
 # Changelog
 
-## Unreleased
+## 5.0.1 — 2026-12-14
+
+### Changed: the 3D viewer highlights the entry
+
+All `@nightingale-elements/*` dependencies are now 5.12.0, whose structure
+viewer is rebuilt on PDBe Mol*. In PDB structures and 3D-Beacons models, the
+entry keeps its colours and the camera focuses on it, while the rest of a
+complex is dimmed. AlphaFold models look as before. PDB structures now load
+from `https://www.ebi.ac.uk/pdbe/entry-files/`, so a page with a
+Content-Security-Policy or a proxy allowlist may need updating.
+
+### Changed: Mol* loads only when a structure panel is shown
+
+Importing `protvista-uniprot` no longer downloads the 3D viewer, which is most
+of the package's size. It loads when a `<protvista-uniprot-structure>` is first
+put on the page, so `<nightingale-structure>` is defined shortly after that
+instead of immediately. If it can't be loaded, the panel says so and dispatches
+`structure-viewer-error`.
+
+## 5.0.0 — 2026-11-23
+
+### v5 is the stable release
+
+5.0.0 publishes to the npm `latest` dist-tag, so `npm install protvista-uniprot`
+now installs v5, a breaking change from 4.x. The beta sections below list what
+changed since 4.9. To stay on 4.x, install `protvista-uniprot@4`.
 
 ### Fixed: a group header no longer wraps its links, warning badge and Retry
 
@@ -217,15 +242,15 @@ and the guard that also leaves out blank cells.
 The playground's picker has four new presets. Three load a new CI-validated
 example under `examples/`, and `small-protein` loads the shipped default
 config. **Your own sequence** (`own-sequence`, from
-[`examples/sequence-inline/`](https://github.com/ebi-webcomponents/protvista/tree/next/examples/sequence-inline))
+[`examples/sequence-inline/`](https://github.com/ebi-webcomponents/protvista/tree/main/examples/sequence-inline))
 shows a 240-residue construct from inline FASTA with a features track and makes
 no request at all; paste your own FASTA over it, or load a `.fasta` file.
 **Small protein** (`small-protein`) is the default UniProt viewer on crambin
 (P01542, 46 residues). **Small peptide** (`small-peptide`, from
-[`examples/small-peptide/`](https://github.com/ebi-webcomponents/protvista/tree/next/examples/small-peptide))
+[`examples/small-peptide/`](https://github.com/ebi-webcomponents/protvista/tree/main/examples/small-peptide))
 is Trp-cage TC5b (20 residues, PDB 1L2Y) from its own sequence, with its
 secondary structure from a CSV. **Conservation** (`conservation`, from
-[`examples/conservation/`](https://github.com/ebi-webcomponents/protvista/tree/next/examples/conservation))
+[`examples/conservation/`](https://github.com/ebi-webcomponents/protvista/tree/main/examples/conservation))
 draws real per-residue conservation for rubredoxin (P24297) as a line graph,
 beside its most conserved residues and UniProt's iron-binding sites, which
 score highest. The scores come from the Pfam PF00301 full alignment (Pfam
@@ -284,7 +309,7 @@ did for inline records; and `fill` / `opacity` no longer appear as tooltip
 rows for any source, joining `color` / `shape`.
 
 See [Load your own data](https://ebi-webcomponents.github.io/protvista/your-data#style-and-annotate-each-feature-from-your-file)
-and [`examples/csv-styled/`](https://github.com/ebi-webcomponents/protvista/tree/next/examples/csv-styled).
+and [`examples/csv-styled/`](https://github.com/ebi-webcomponents/protvista/tree/main/examples/csv-styled).
 
 ### Added: a warning for `dataTooltip` fields no record carries
 

@@ -89,7 +89,9 @@ const servedSampleFiles = (): string[] =>
     recursive: true,
     withFileTypes: true,
   })
-    .filter((entry) => entry.isFile())
+    // macOS Finder drops a git-ignored .DS_Store in any folder it opens; it is
+    // never committed, so it is not a sample the site serves.
+    .filter((entry) => entry.isFile() && entry.name !== '.DS_Store')
     .map((entry) =>
       relative(SAMPLE_DATA_DIR, join(entry.parentPath, entry.name))
         .split(sep)
@@ -367,7 +369,7 @@ describe('presets', () => {
   it('the extend-uniprot preset extends the config this commit ships', () => {
     // The recipe ships pinned to this package's version, published
     // minutes-to-days after the release commit; the docs site deploys from
-    // `next` on every push. So any *published* base config is one from another
+    // `main` on every push. So any *published* base config is one from another
     // commit — fine while that only meant drift, fatal once a vocabulary
     // rename made the published copy invalid against this build. The preset
     // therefore extends what this site serves. See `withServedExtends`.
