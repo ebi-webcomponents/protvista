@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed: the focused row of the structure table stays clear of its header
+
+Moving up through a long structure table with the keyboard hid the focused row
+under the table's sticky header. Rows and their links now stop below the
+header when they take focus (#428).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
