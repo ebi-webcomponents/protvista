@@ -77,7 +77,7 @@ const SEQ_LEN = 770;
  */
 const PROTEIN_LENGTHS: Record<string, number> = {
   [REFERENCE_ACCESSION]: SEQ_LEN,
-  // Rubredoxin, conservation/ (UniProt release 2026_03).
+  // Rubredoxin, conservation/ (UniProt release 2026_04).
   P24297: 54,
 };
 
@@ -495,7 +495,7 @@ it('conservation shows each most conserved residue’s score in its tooltip', as
       `<h5>Conservation score</h5><p>${site.score}</p>`
     );
   }
-  expect(sites[0]).toMatchObject({ start: 6, score: 0.877 });
+  expect(sites[0]).toMatchObject({ start: 6, score: 0.852 });
 });
 
 /**

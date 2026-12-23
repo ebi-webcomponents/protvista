@@ -3,9 +3,9 @@
   "target": {
     "accession": "P24297",
     "url": "https://rest.uniprot.org/uniprotkb/P24297.json?fields=sequence,ft_binding",
-    "uniprotRelease": "2026_03",
-    "uniprotReleaseDate": "02-September-2026",
-    "retrieved": "2026-10-05T07:21:05.000Z",
+    "uniprotRelease": "2026_04",
+    "uniprotReleaseDate": "04-November-2026",
+    "retrieved": "2026-12-21T10:40:58.000Z",
     "length": 54,
     "sequenceSha256": "f284edff601ec4d1716545f70d93996a220dd6f405a79268dc999b082fac3385",
     "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); attribution: The UniProt Consortium, UniProtKB"
@@ -15,15 +15,15 @@
     "pfam": "PF00301.26",
     "name": "Rubredoxin",
     "set": "full",
-    "pfamRelease": "38.2",
-    "pfamReleaseDate": "2026-03-26",
-    "interproRelease": "110.0",
-    "interproReleaseDate": "2026-09-03",
+    "pfamRelease": "39.0",
+    "pfamReleaseDate": "2026-10-01",
+    "interproRelease": "111.0",
+    "interproReleaseDate": "2026-11-05",
     "releaseUrl": "https://www.ebi.ac.uk/interpro/api/",
-    "retrieved": "2026-10-05T07:21:05.000Z",
-    "bytes": 1359376,
-    "sha256": "4a403d12c114c17c673bbeaf5d05f8c9475e72280a9e19529fa49bf2e9483eae",
-    "sequences": 5852,
+    "retrieved": "2026-12-21T10:41:02.000Z",
+    "bytes": 2821899,
+    "sha256": "489228522890594166a2c3b51977274efa15ef31b32682c6ee33934cac2cf053",
+    "sequences": 11307,
     "matchColumns": 47,
     "targetRow": "RUBR_PYRFU/3-49",
     "licence": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), InterPro and Pfam data"
@@ -79,32 +79,32 @@
           "position": 6,
           "ligand": "Fe cation",
           "rank": 1,
-          "score": 0.877
+          "score": 0.852
         },
         {
           "position": 9,
           "ligand": "Fe cation",
           "rank": 4,
-          "score": 0.821
+          "score": 0.808
         },
         {
           "position": 39,
           "ligand": "Fe cation",
           "rank": 2,
-          "score": 0.862
+          "score": 0.846
         },
         {
           "position": 42,
           "ligand": "Fe cation",
           "rank": 3,
-          "score": 0.844
+          "score": 0.823
         }
       ]
     }
   },
   "outputs": {
-    "conservation.csv": "a0d14b4ed8710e201d9287ca42e33e64e7adeabb450a8f7e648dc65d0a6d9f63",
-    "conserved-sites.csv": "f615db37e1e3bfa5acf948f2eba324d467cdf83d6028bc472e60f07dd7e8a4bd"
+    "conservation.csv": "8b746875df9b94831644b336ed5e079085f27abad0ffe7d83548b7eeed313439",
+    "conserved-sites.csv": "d112ed34219e81e72cf482618853f5984da74d004c35fbf183463befbd315d07"
   },
   "citations": [
     "Capra JA, Singh M. Predicting functionally important residues from sequence conservation. Bioinformatics 2007;23(15):1875-1882. doi:10.1093/bioinformatics/btm270",

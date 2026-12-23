@@ -16,8 +16,8 @@ It visualizes co-crystal drug binding contacts for 7 clinically approved tyrosin
 
 | Resource | Description | Source / Release | Licence |
 | --- | --- | --- | --- |
-| **PDBe Knowledge Base (PDBe-KB)** | Residue-level ligand binding site interactions for human EGFR | `graph-api/uniprot/ligand_sites/P00533`, retrieved 2026-10-29 (the graph API publishes no release number; `provenance.json` records the retrieval time and the output's sha256) | CC0 1.0 Universal |
-| **UniProtKB** | Canonical human EGFR sequence (`P00533`), domain boundaries, catalytic sites | UniProtKB release 2026_03 | CC BY 4.0 |
+| **PDBe Knowledge Base (PDBe-KB)** | Residue-level ligand binding site interactions for human EGFR | `graph-api/uniprot/ligand_sites/P00533`, retrieved 2026-12-21 (the graph API publishes no release number; `provenance.json` records the retrieval time and the output's sha256) | CC0 1.0 Universal |
+| **UniProtKB** | Canonical human EGFR sequence (`P00533`), domain boundaries, catalytic sites | UniProtKB release 2026_04 | CC BY 4.0 |
 | **AlphaFold DB** | Per-residue pLDDT confidence scores for AF-P00533-F1 | Fetched dynamically at render time | CC BY 4.0 |
 
 ### Citation

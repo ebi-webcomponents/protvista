@@ -16,7 +16,7 @@
  *     avoiding the `loadEntry()` → real-API path.
  */
 
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render } from 'lit';
 
 // Registers <protvista-uniprot> and exposes its per-URL fetcher; nightingale
@@ -260,8 +260,24 @@ function mountEl(props: Partial<El>): El {
   return el;
 }
 
-afterEach(() => {
-  for (const el of appended.splice(0)) el.remove();
+// No test may reach the real API: a slow reply would outlive its test.
+beforeEach(() => {
+  stubFetch([
+    [
+      '/proteins/api/proteins/',
+      { ok: true, status: 200, body: { sequence: { sequence: 'MSEQENCE' } } },
+    ],
+  ]);
+});
+
+afterEach(async () => {
+  const els = appended.splice(0);
+  for (const el of els) el.remove();
+  // A load still in flight calls frame() later, which throws once jsdom's window is torn down.
+  for (let i = 0; i < 5; i += 1) {
+    await Promise.all(els.map((el) => (el as Partial<El>).updateComplete));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

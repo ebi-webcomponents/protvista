@@ -196,7 +196,7 @@ export const PRESETS: readonly Preset[] = [
     id: 'conservation',
     label: 'Conservation line graph (rubredoxin)',
     description:
-      'Per-residue conservation of P24297 across 5,852 Pfam PF00301 ' +
+      'Per-residue conservation of P24297 across 11,307 Pfam PF00301 ' +
       "sequences, its most conserved residues, and UniProt's iron-binding " +
       'sites.',
     config: withServedData(conservationConfig, 'conservation'),

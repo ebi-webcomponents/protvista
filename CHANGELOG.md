@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed: the conservation and EGFR examples use UniProt 2026_04
+
+The sample data in `examples/conservation/` and `examples/structure-egfr/`, and
+the playground presets built on it, are regenerated from UniProt 2026_04,
+Pfam 39.0 and today's PDBe-KB. The rubredoxin scores shift slightly, and F49
+replaces W37 among the six most conserved residues. The EGFR AMP-PNP contacts
+gain PDB entry 36jt.
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
