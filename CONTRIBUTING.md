@@ -371,13 +371,15 @@ about every eight weeks.
    `PROVENANCE.md` and `config.yaml`, the preset descriptions in
    `src/playground/presets.ts`, and the specs that check values
    (`src/__spec__/examples.spec.ts`,
-   `src/__browser__/playground-presets.browser.spec.ts`). Searching for an old
-   value, such as the previous release number, finds them. Update the golden
-   snapshot with
+   `src/__browser__/playground-presets.browser.spec.ts`). Search for each old
+   value: the release numbers, the sequence count, the scores and any residue
+   that dropped out. No test checks the sequence count in `presets.ts`. Leave
+   fixtures that record an older release as they are. Update the golden snapshot
+   with
    `pnpm vitest run --project unit src/__spec__/golden-resolution.spec.ts -u`
    and check that only the data changed.
-4. Check that both scripts pass with `--check` and that `pnpm test:unit`
-   passes, then open the pull request.
+4. Check that both scripts pass with `--check` and that `pnpm test` passes (it
+   includes the browser specs), then open the pull request.
 5. After the merge, run the workflow by hand (**Actions → Sample data drift →
    Run workflow**) and check that it is green.
 
