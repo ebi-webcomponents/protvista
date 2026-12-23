@@ -16,7 +16,7 @@
  *     avoiding the `loadEntry()` → real-API path.
  */
 
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render } from 'lit';
 
 // Registers <protvista-uniprot> and exposes its per-URL fetcher; nightingale
@@ -259,6 +259,16 @@ function mountEl(props: Partial<El>): El {
   appended.push(el);
   return el;
 }
+
+// No test may reach the real API: a slow reply would outlive its test.
+beforeEach(() => {
+  stubFetch([
+    [
+      '/proteins/api/proteins/',
+      { ok: true, status: 200, body: { sequence: { sequence: 'MSEQENCE' } } },
+    ],
+  ]);
+});
 
 afterEach(async () => {
   const els = appended.splice(0);
