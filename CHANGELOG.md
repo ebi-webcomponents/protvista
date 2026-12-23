@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed: a group header no longer wraps its links, warning badge and Retry
+
+Outside Customize mode the collapse control was a button that also held the
+label's links, the warning badge and Retry, which assistive technology
+reported as nested controls. The collapse control is now its own button. The
+links, the badge and Retry sit beside it and work on their own. The header
+looks the same, and Enter, Space and a click still expand and collapse the
+group. Retry is at least 24px in each direction, so it meets the target-size
+rule on its own (#417).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
