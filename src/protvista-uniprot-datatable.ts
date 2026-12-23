@@ -278,10 +278,13 @@ export class ProtvistaUniprotDatatable<
   }
 
   protected override updated(changed: PropertyValues) {
-    const inFilter = this.shadowRoot?.activeElement instanceof HTMLSelectElement;
+    // A filter change can also clear `selectedId` (see `willUpdate`), so
+    // neither change may take focus away from a filter.
+    const inFilter =
+      this.shadowRoot?.activeElement instanceof HTMLSelectElement;
     if (
       (changed.has('data') ||
-        changed.has('selectedId') ||
+        (changed.has('selectedId') && !inFilter) ||
         (changed.has('filters') && !inFilter)) &&
       this.filteredData.length &&
       this.matches(':focus-within')

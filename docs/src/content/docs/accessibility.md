@@ -41,7 +41,7 @@ This page lists only limitations that have been verified in the code or by a tes
 - **Datatable filters.** Each filter is named "Filter by …" for screen readers but is not linked to its column heading, and the number of matching rows is not announced when a filter changes ([#312](https://github.com/ebi-webcomponents/protvista/issues/312)).
 - **Structure panel.** Every download link has the same name, the last column has no heading, and loading and "no structures" are not announced ([#311](https://github.com/ebi-webcomponents/protvista/issues/311)).
 - **Variant filter checkboxes.** Each one has an extra Tab stop on its label that shows no focus ring.
-- **Structure table filters.** Changing a filter moves keyboard focus from the filter to the rows of the table. When the table scrolls up, the row that has focus can be hidden under the table's header.
+- **Structure table.** When the table scrolls up, the row that has focus can be hidden under the table's header.
 - **Notes and badges** close as soon as you press anywhere else, before you release.
 
 ### Narrow screens and zoom

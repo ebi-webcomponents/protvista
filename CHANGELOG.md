@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed: changing a structure table filter keeps focus on the filter
+
+Changing a filter in the structure table moved keyboard focus from the filter
+to a row. Focus now stays on the filter, also when the filter hides the
+selected row (#427).
+
 ## 5.0.1 — 2026-12-14
 
 ### Changed: the 3D viewer highlights the entry
