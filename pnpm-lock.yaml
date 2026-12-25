@@ -213,8 +213,8 @@ importers:
         specifier: ^2.0.2
         version: 2.0.2
       js-yaml:
-        specifier: ^4.3.2
-        version: 4.3.3
+        specifier: ^5.6.0
+        version: 5.6.0
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -3662,10 +3662,6 @@ packages:
 
   js-tokens@10.0.3:
     resolution: {integrity: sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==}
-
-  js-yaml@4.3.3:
-    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
-    hasBin: true
 
   js-yaml@5.6.0:
     resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
@@ -9723,10 +9719,6 @@ snapshots:
   js-library-detector@6.7.0: {}
 
   js-tokens@10.0.3: {}
-
-  js-yaml@4.3.3:
-    dependencies:
-      argparse: 2.0.1
 
   js-yaml@5.6.0:
     dependencies:
