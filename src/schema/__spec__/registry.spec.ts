@@ -341,6 +341,73 @@ describe('Registry — collision detection', () => {
     ).toThrow(TypeError);
   });
 
+  it('rejects a non-function adapter with a message naming bucket and name', () => {
+    const r = createRegistry();
+    for (const bad of [undefined, null, 42, {}]) {
+      expect(() =>
+        r.registerAdapter('bad-adapter', bad as unknown as AdapterFunction)
+      ).toThrow(
+        "Cannot register adapter 'bad-adapter': adapter must be a function."
+      );
+    }
+    expect(r.hasAdapter('bad-adapter')).toBe(false);
+  });
+
+  it('rejects a non-function component constructor', () => {
+    const r = createRegistry();
+    expect(() =>
+      r.registerComponent('my-track', undefined as unknown as CustomElementConstructor)
+    ).toThrow(
+      "Cannot register component 'my-track': component constructor must be a function."
+    );
+    expect(r.hasComponent('my-track')).toBe(false);
+  });
+
+  it('rejects invalid custom-element tag names', () => {
+    const r = createRegistry();
+    const ctor = class extends HTMLElement {} as CustomElementConstructor;
+    for (const name of ['mytrack', 'My-track', '-track', 'my track', '']) {
+      expect(() => r.registerComponent(name, ctor)).toThrow(TypeError);
+      try {
+        r.registerComponent(name, ctor);
+        expect.fail('expected registerComponent to throw');
+      } catch (e) {
+        const message = (e as Error).message;
+        expect(message).toContain('component');
+        expect(message).toContain(name);
+      }
+      expect(r.hasComponent(name)).toBe(false);
+    }
+  });
+
+  it('rejects theme stops with bad values or colors', () => {
+    const r = createRegistry();
+    const badThemes: Array<[string, unknown[]]> = [
+      ['string value', [{ value: '0', color: '#000' }, { value: 1, color: '#fff' }]],
+      ['NaN value', [{ value: NaN, color: '#000' }, { value: 1, color: '#fff' }]],
+      ['infinite value', [{ value: Infinity, color: '#000' }, { value: 1, color: '#fff' }]],
+      ['empty color', [{ value: 0, color: '' }, { value: 1, color: '#fff' }]],
+      ['blank color', [{ value: 0, color: '   ' }, { value: 1, color: '#fff' }]],
+      ['non-string color', [{ value: 0, color: 123 }, { value: 1, color: '#fff' }]],
+      ['null stop', [null, { value: 1, color: '#fff' }]],
+    ];
+    for (const [label, stops] of badThemes) {
+      expect(() =>
+        r.registerTheme('bad-theme', stops as unknown as ColorStop[])
+      ).toThrow(TypeError);
+      try {
+        r.registerTheme('bad-theme', stops as unknown as ColorStop[]);
+        expect.fail(`expected registerTheme to throw for ${label}`);
+      } catch (e) {
+        const message = (e as Error).message;
+        expect(message).toContain('theme');
+        expect(message).toContain('bad-theme');
+        expect(message).toContain(label === 'NaN value' || label === 'infinite value' ? 'finite' : 'stop');
+      }
+      expect(r.hasTheme('bad-theme')).toBe(false);
+    }
+  });
+
   it('surfaces bucket name on the collision error', () => {
     const r = createRegistry();
     try {

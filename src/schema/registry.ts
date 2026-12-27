@@ -66,6 +66,9 @@ import type {
   ShapeName,
 } from './types.js';
 
+/** Valid custom-element tag name: lowercase, starts with a letter, contains a hyphen. */
+const CUSTOM_ELEMENT_NAME = /^[a-z][.0-9_a-z]*-[-.0-9_a-z]*$/;
+
 // ─────────────────────────────────────────────────────────────
 // Public Registry interface
 // ─────────────────────────────────────────────────────────────
@@ -477,6 +480,11 @@ export function createRegistry(): Registry {
 
     // ── Adapters ────────────────────────────────────────────
     registerAdapter(name, fn) {
+      if (typeof fn !== 'function') {
+        throw new TypeError(
+          `Cannot register adapter '${String(name)}': adapter must be a function.`
+        );
+      }
       if (seedingBuiltinAdapters) {
         registerInto('adapter', adapters, name, fn);
         builtinAdapterNames.add(name);
@@ -557,6 +565,20 @@ export function createRegistry(): Registry {
           `Cannot register theme '${name}': stops must be an array of at least 2 ColorStop entries.`
         );
       }
+      for (const [i, stop] of stops.entries()) {
+        const value = stop?.value;
+        const color = stop?.color;
+        if (
+          typeof value !== 'number' ||
+          !Number.isFinite(value) ||
+          typeof color !== 'string' ||
+          color.trim().length === 0
+        ) {
+          throw new TypeError(
+            `Cannot register theme '${String(name)}': stop ${i} must have a finite numeric value and a non-empty color.`
+          );
+        }
+      }
       if (themeSources.get(name) === stops) return;
       registerInto(
         'theme',
@@ -578,6 +600,16 @@ export function createRegistry(): Registry {
 
     // ── Components ──────────────────────────────────────────
     registerComponent(name, ctor) {
+      if (typeof ctor !== 'function') {
+        throw new TypeError(
+          `Cannot register component '${String(name)}': component constructor must be a function.`
+        );
+      }
+      if (typeof name !== 'string' || !CUSTOM_ELEMENT_NAME.test(name)) {
+        throw new TypeError(
+          `Cannot register component '${String(name)}': tag must be a valid custom-element name (lowercase, contains a hyphen).`
+        );
+      }
       registerInto('component', components, name, ctor);
     },
     getComponent(name) {
